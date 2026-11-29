@@ -84,6 +84,12 @@ svg.chart .ln{stroke:var(--accent);fill:none;stroke-width:2.5}
 svg.chart .gr{stroke:var(--line);stroke-width:1}
 svg.chart .dt{fill:var(--accent)}
 svg.chart text{fill:var(--muted);font:12px var(--body)}
+.vzbox{display:flex;flex-direction:column;gap:10px}
+svg.vz{width:100%;height:auto;display:block;background:var(--bg);border-radius:12px;border:1px solid var(--line)}
+.vz-fl{stroke:var(--line)}.vz-n{stroke:var(--ink);fill:none;stroke-linecap:round;stroke-linejoin:round}.vz-far{stroke:var(--muted);fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.7}.vz-hd{fill:var(--ink)}.vz-pr{stroke:var(--accent);fill:none;stroke-linecap:round}.vz-pf{fill:var(--accent)}.vz-cb{stroke:var(--accent);stroke-dasharray:4 3;fill:none}.vz-sc{fill:var(--line)}.vz-sc2{stroke:var(--line);stroke-linecap:round}
+.vzcap{font:600 17px var(--body);text-align:center;min-height:26px}
+.vzrow{display:grid;grid-template-columns:1fr;gap:10px}.vzrow figure{margin:0;display:flex;flex-direction:column;gap:6px}.vzrow figcaption{font-weight:600;text-align:center}
+@media (min-width:420px){.vzrow:has(figure + figure){grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:no-preference){.btn,.chip,.chk{transition:background .12s,color .12s}}
 </style>
 </head>
@@ -283,6 +289,170 @@ function targets(p){
   const per={muscle:1.8,strength:1.8,fatloss:2.0}[p.goal]||1.6;
   return{kcal,protein:Math.round(p.weight*per/5)*5,water:Math.round(p.weight*0.035*10)/10};
 }
+/* ===== EXERCISE DEMOS (stick-figure animator) ===== */
+const VZ_SEG={t:46,u:25,f:23,h:34,s:34,ft:11,hd:17};
+const VZ_FL=160;
+function vzDir(a){const r=a*Math.PI/180;return[Math.sin(r),Math.cos(r)];}
+function vzAdd(p,a,l){const d=vzDir(a);return[p[0]+d[0]*l,p[1]+d[1]*l];}
+function vzFK(p){
+  const hip=[0,0],S=VZ_SEG,sh=vzAdd(hip,p.t,S.t),head=vzAdd(sh,p.t+(p.hd||0),S.hd);
+  const el=vzAdd(sh,p.u,S.u),wr=vzAdd(el,p.f,S.f),el2=vzAdd(sh,p.u2,S.u),wr2=vzAdd(el2,p.f2,S.f);
+  const kn=vzAdd(hip,p.h,S.h),an=vzAdd(kn,p.s,S.s),kn2=vzAdd(hip,p.h2,S.h),an2=vzAdd(kn2,p.s2,S.s);
+  return{hip,sh,head,el,wr,el2,wr2,kn,an,kn2,an2,toe:vzAdd(an,p.fo,S.ft),toe2:vzAdd(an2,p.fo2,S.ft)};
+}
+function vzPinned(p,pin){
+  const j=vzFK(p),q=j[pin[0]],dx=pin[1]-q[0],dy=pin[2]-q[1],o={};
+  for(const k in j)o[k]=[j[k][0]+dx,j[k][1]+dy];
+  return o;
+}
+function vzFill(p){
+  const o=Object.assign({t:180,u:0,f:0,h:0,s:0,fo:90,hd:0},p);
+  ["u","f","h","s","fo"].forEach(k=>{if(o[k+"2"]==null)o[k+"2"]=o[k];});
+  return o;
+}
+function vzIK(hip,tgt,mode){
+  const L=VZ_SEG.h;let dx=tgt[0]-hip[0],dy=tgt[1]-hip[1],d=Math.hypot(dx,dy);
+  if(d>2*L-0.5){dx*=(2*L-0.5)/d;dy*=(2*L-0.5)/d;d=2*L-0.5;}
+  const mx=hip[0]+dx/2,my=hip[1]+dy/2,hh=Math.sqrt(Math.max(0,L*L-d*d/4)),px=-dy/d,py=dx/d;
+  let k1=[mx+px*hh,my+py*hh],k2=[mx-px*hh,my-py*hh];
+  const pick=(a,b)=>mode==="low"?(a[1]>b[1]?a:b):mode==="high"?(a[1]<b[1]?a:b):mode==="back"?(a[0]<b[0]?a:b):(a[0]>b[0]?a:b);
+  const kn=pick(k1,k2),ang=(a,b)=>Math.atan2(b[0]-a[0],b[1]-a[1])*180/Math.PI;
+  return{h2:ang(hip,kn),s2:ang(kn,[hip[0]+dx,hip[1]+dy])};
+}
+/* turn a keyframe into plain angles: body lean fit and far-leg IK */
+function vzBake(spec,kf){
+  const p=vzFill(Object.assign({},spec.base,kf));
+  if(p.lean!=null||spec.fit){
+    const fit=spec.fit,solve=L=>{
+      const q=Object.assign({},p);
+      q.t=90+L;q.h=270+L;q.s=spec.body==="knees"?225:270+L;
+      return q;};
+    if(spec.fit&&kf.lean!==false){
+      let lo=0,hi=75;
+      const fn=L=>vzPinned(solve(L),spec.pin)[fit.j][1]-fit.y;
+      for(let i=0;i<40;i++){const m=(lo+hi)/2;if(fn(m)>0)lo=m;else hi=m;}
+      const q=solve((lo+hi)/2),oh=p.h,os=p.s;
+      if(p.h2===oh)p.h2=q.h;if(p.s2===os)p.s2=q.s;
+      ["t","h","s"].forEach(k=>{p[k]=q[k];});
+    }
+  }
+  if(p.ik2){
+    const j=vzPinned(p,spec.pin),r=vzIK(j.hip,[p.ik2[0],p.ik2[1]],p.ik2[2]);
+    p.h2=r.h2;p.s2=r.s2;delete p.ik2;
+  }
+  return p;
+}
+function vzKeys(spec){return spec.k.map(k=>vzBake(spec,k));}
+function vzLerp(a,b,u){const o={};for(const k in a)o[k]=typeof a[k]==="number"?a[k]+(b[k]-a[k])*u:a[k];return o;}
+const vzEase=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+
+function vzLine(a,b,cls,w){return'<line class="'+cls+'" x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke-width="'+w+'"/>';}
+function vzPoly(pts,cls,w){return'<polyline class="'+cls+'" fill="none" stroke-width="'+w+'" points="'+pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")+'"/>';}
+function vzCirc(c,r,cls,extra){return'<circle class="'+cls+'" cx="'+c[0].toFixed(1)+'" cy="'+c[1].toFixed(1)+'" r="'+r+'" '+(extra||"")+'/>';}
+function vzDraw(spec,p){
+  const j=vzPinned(p,spec.pin),W=spec.vb?spec.vb[0]:300,H=spec.vb?spec.vb[1]:180,FL=spec.fl||VZ_FL;
+  let s=vzLine([0,FL],[W,FL],"vz-fl",2);
+  (spec.props||[]).forEach(o=>{
+    if(o.k==="rect")s+='<rect class="vz-sc" x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" rx="3"/>';
+    else if(o.k==="line")s+=vzLine([o.x1,o.y1],[o.x2,o.y2],"vz-sc2",o.w||8);
+    else if(o.k==="wall")s+=vzLine([o.x,30],[o.x,FL],"vz-sc2",5);
+    else if(o.k==="bar")s+=vzLine([o.x-34,o.y],[o.x+34,o.y],"vz-pr",5)+vzLine([o.x-34,o.y],[o.x-34,o.y-8],"vz-sc2",3);
+  });
+  s+=vzPoly([j.sh,j.el2,j.wr2],"vz-far",6)+vzPoly([j.hip,j.kn2,j.an2,j.toe2],"vz-far",7);
+  s+=vzLine(j.hip,j.sh,"vz-n",9)+vzCirc(j.head,9,"vz-hd");
+  s+=vzPoly([j.hip,j.kn,j.an,j.toe],"vz-n",7)+vzPoly([j.sh,j.el,j.wr],"vz-n",6.5);
+  (spec.props||[]).forEach(o=>{
+    const at=o.at&&j[o.at];
+    if(o.k==="db")s+=vzCirc(at,7,"vz-pf");
+    else if(o.k==="bb")s+=vzCirc([at[0]+(o.dx||0),at[1]+(o.dy||0)],11,"vz-pr",'stroke-width="3.5"')+vzCirc([at[0]+(o.dx||0),at[1]+(o.dy||0)],3,"vz-pf");
+    else if(o.k==="kb"){const a=o.at==="wr2"?p.f2:p.f,c=vzAdd(at,a,13);s+=vzLine(at,c,"vz-pr",3)+vzCirc(c,8,"vz-pf");}
+    else if(o.k==="grip")s+=vzCirc(at,4.5,"vz-pf");
+    else if(o.k==="anchor")s+=vzLine(at,[o.x,o.y],"vz-cb",2.5)+vzCirc([o.x,o.y],4,"vz-pf");
+    else if(o.k==="bandfoot")s+=vzLine(j.an,at,"vz-cb",2.5);
+    else if(o.k==="plate"){const d=vzDir(p.s+90),c=[j.an[0]+6*vzDir(p.fo)[0],j.an[1]+6*vzDir(p.fo)[1]];s+=vzLine([c[0]-d[0]*20,c[1]-d[1]*20],[c[0]+d[0]*20,c[1]+d[1]*20],"vz-pr",5);}
+  });
+  return s;
+}
+function vzSVG(spec,p,label){
+  const W=spec.vb?spec.vb[0]:300,H=spec.vb?spec.vb[1]:180;
+  return'<svg class="vz" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+(label||"Exercise demonstration")+'">'+vzDraw(spec,p)+"</svg>";
+}
+/* ===== DEMO POSES ===== */
+const PA=["an",150,155];
+const LYING=["hip",130,155];
+const QUAD={t:108,u:0,f:0,h:0,s:270};
+const SEAT={t:180,h:90,s:0,fo:90};
+const HANG={vb:[300,200],fl:196,pin:["wr",150,30],props:[{k:"bar",x:150,y:26}]};
+const VIZ={
+bwsquat:{pin:PA,base:{u:90,f:90},k:[{},{t:140,h:85,s:-30}],cap:["Stand tall, arms forward","Sit back and down"]},
+goblet:{pin:PA,base:{u:10,f:135},k:[{},{t:140,h:85,s:-30}],props:[{k:"db",at:"wr"}],cap:["Weight at your chest","Squat between your knees"]},
+bsquat:{pin:PA,base:{u:-25,f:160},k:[{},{t:132,h:88,s:-30}],props:[{k:"bb",at:"sh",dx:-2,dy:-3}],cap:["Bar on your upper back","Thighs at least parallel"]},
+legpress:{pin:["hip",100,135],base:{t:215,u:30,f:60},k:[{h:135,s:60,fo:-30},{h:122,s:118,fo:28}],props:[{k:"line",x1:90,y1:145,x2:62,y2:104,w:9},{k:"plate",at:"an"}],cap:["Knees at 90 degrees","Press until almost straight"]},
+revlunge:{pin:PA,base:{},k:[{},{h:90,s:0,h2:-10,s2:-95,fo2:45}],cap:["Stand tall","Step back, both knees at 90"]},
+dblunge:{pin:PA,base:{},k:[{},{h:90,s:0,h2:-10,s2:-95,fo2:45}],props:[{k:"db",at:"wr"}],cap:["Weights at your sides","Step back, both knees at 90"]},
+splitsq:{pin:PA,base:{ik2:[92,118,"low"],fo2:250},k:[{t:180,h:25,s:-12},{t:172,h:80,s:-20}],props:[{k:"rect",x:50,y:122,w:56,h:38}],cap:["Back foot on the bench","Lower straight down"]},
+stepup:{pin:["an",150,127],base:{},k:[{t:150,h:75,s:-40,ik2:[104,155,"back"]},{t:180,h:0,s:0,h2:70,s2:5}],props:[{k:"rect",x:128,y:132,w:80,h:28}],cap:["One foot on the box","Stand tall, drive the knee up"]},
+bridge:{pin:["sh",64,155],base:{u:90,f:90},k:[{t:270,h:130,s:50},{t:290,h:110,s:37}],cap:["Lie back, knees bent","Lift hips, squeeze glutes"]},
+hipthrust:{pin:["sh",70,118],base:{u:75,f:80},k:[{t:235,h:125,s:28},{t:270,h:90,s:0}],props:[{k:"rect",x:36,y:122,w:46,h:38}],cap:["Upper back on the bench","Drive hips up, body flat"]},
+sglbridge:{pin:["sh",64,155],base:{u:90,f:90,h2:110,s2:110},k:[{t:270,h:130,s:50},{t:290,h:110,s:37}],cap:["One leg extended","Lift hips level"]},
+rdl:{pin:PA,base:{},k:[{},{t:105,h:18,s:8}],props:[{k:"db",at:"wr"}],cap:["Stand tall","Hips back, flat back"]},
+deadlift:{pin:PA,base:{},k:[{t:116,h:85,s:0},{t:180,h:0,s:0}],props:[{k:"bb",at:"wr"}],cap:["Bar over mid-foot","Stand tall"]},
+swing:{pin:PA,base:{},k:[{t:105,h:28,s:10,u:-20,f:-30},{t:180,h:0,s:0,u:90,f:90}],props:[{k:"kb",at:"wr"}],cap:["Hike the bell back","Snap hips, bell floats"]},
+bwhinge:{pin:PA,base:{u:30,f:120},k:[{},{t:100,h:20,s:8}],cap:["Stand tall","Hips back, flat back"]},
+calf:{pin:["toe",161,155],base:{u:90,f:90},k:[{fo:90},{fo:20}],props:[{k:"wall",x:200}],cap:["Heels down","Rise onto your toes"]},
+kneepush:{pin:["kn",95,155],body:"knees",fit:{j:"wr",y:154},base:{u:0,f:0,fo:45},k:[{},{u:-75,f:30}],cap:["Straight arms","Chest to the floor"]},
+incline:{pin:["toe",70,158],fit:{j:"wr",y:101},base:{u:0,f:0,fo:20},k:[{},{u:-75,f:30}],props:[{k:"rect",x:98,y:104,w:62,h:56}],cap:["Hands on the bench","Chest to the bench"]},
+pushup:{pin:["toe",85,158],fit:{j:"wr",y:154},base:{u:0,f:0,fo:20},k:[{},{u:-75,f:30}],cap:["Straight arms","Chest near the floor"]},
+floorpress:{pin:["hip",130,155],base:{t:270,h:130,s:50},k:[{u:100,f:180,u2:100,f2:180},{u:180,f:180,u2:180,f2:180}],props:[{k:"db",at:"wr"}],cap:["Elbows on the floor","Press up"]},
+dbpress:{pin:["hip",150,125],base:{t:270,h:90,s:0},k:[{u:100,f:180,u2:100,f2:180},{u:180,f:180,u2:180,f2:180}],props:[{k:"rect",x:60,y:128,w:100,h:10},{k:"db",at:"wr"}],cap:["Weights at chest level","Press up"]},
+bbbench:{pin:["hip",150,125],base:{t:270,h:90,s:0},k:[{u:100,f:180},{u:180,f:180}],props:[{k:"rect",x:60,y:128,w:100,h:10},{k:"bb",at:"wr"}],cap:["Bar at mid-chest","Press up"]},
+bandpress:{pin:PA,base:{},k:[{u:-60,f:60},{u:90,f:90}],props:[{k:"anchor",x:30,y:70,at:"wr"}],cap:["Hands at chest","Press forward"]},
+machpress:{pin:["hip",130,124],base:SEAT,k:[{u:-50,f:70},{u:90,f:90}],props:[{k:"rect",x:104,y:128,w:70,h:8},{k:"rect",x:98,y:60,w:8,h:70},{k:"grip",at:"wr"}],cap:["Handles at chest","Press forward"]},
+pike:{pin:["wr",230,154],base:{t:48,u:48,f:48,h:-24,s:-24,fo:90},k:[{},{t:62,u:10,f:30}],cap:["Hips high, arms straight","Lower your head between hands"]},
+ohp:{pin:PA,base:{},k:[{u:40,f:175},{u:178,f:178}],props:[{k:"db",at:"wr"}],cap:["Weights at shoulders","Press overhead"]},
+machshoulder:{pin:["hip",130,124],base:SEAT,k:[{u:40,f:175},{u:178,f:178}],props:[{k:"rect",x:104,y:128,w:70,h:8},{k:"rect",x:98,y:60,w:8,h:70},{k:"grip",at:"wr"}],cap:["Handles at shoulders","Press overhead"]},
+lateral:{pin:PA,base:{},k:[{u:5,f:5,u2:-5,f2:-5},{u:85,f:85,u2:-85,f2:-85}],props:[{k:"db",at:"wr"},{k:"db",at:"wr2"}],cap:["Weights at your sides","Raise out to shoulder height"]},
+bandlateral:{pin:PA,base:{},k:[{u:5,f:5,u2:-5,f2:-5},{u:85,f:85,u2:-85,f2:-85}],props:[{k:"bandfoot",at:"wr"},{k:"bandfoot",at:"wr2"}],cap:["Stand on the band","Raise out to shoulder height"]},
+dbrow:{pin:PA,base:{t:100,h:18,s:8,u2:0,f2:0},k:[{u:0,f:0},{u:-115,f:-20}],props:[{k:"rect",x:158,y:132,w:56,h:28},{k:"db",at:"wr"}],cap:["Arm hangs straight","Elbow to your hip"]},
+bbrow:{pin:PA,base:{t:105,h:18,s:8},k:[{u:0,f:0},{u:-100,f:0}],props:[{k:"bb",at:"wr"}],cap:["Arms hang, back flat","Bar to lower ribs"]},
+bandrow:{pin:["hip",110,155],base:{t:180,h:90,s:90,fo:180},k:[{u:90,f:90},{u:-45,f:50}],props:[{k:"bandfoot",at:"wr"}],cap:["Arms straight, band taut","Squeeze shoulder blades"]},
+cablerow:{pin:["hip",110,155],base:{t:180,h:90,s:90,fo:180},k:[{u:90,f:90},{u:-45,f:50}],props:[{k:"anchor",x:270,y:100,at:"wr"},{k:"grip",at:"wr"}],cap:["Arms straight","Pull handle to ribs"]},
+superman:{pin:["hip",110,153],base:{t:90,u:90,f:90,h:270,s:270,fo:270},k:[{},{t:100,u:108,f:108,h:252,s:252}],cap:["Lie face down","Lift arms, chest and legs"]},
+pullup:{...HANG,base:{t:180,h:15,s:-100},k:[{u:180,f:180},{u:70,f:180}],cap:["Hang with straight arms","Chin over the bar"]},
+chinup:{...HANG,base:{t:180,h:15,s:-100},k:[{u:180,f:180},{u:70,f:180}],cap:["Hang, palms toward you","Chin over the bar"]},
+negpull:{...HANG,base:{t:180,h:15,s:-100},k:[{u:70,f:180},{u:180,f:180}],cap:["Start with chin over the bar","Lower for 3 to 5 seconds"]},
+bandpulldown:{pin:["kn",150,155],base:{t:180,h:0,s:270},k:[{u:170,f:170},{u:10,f:175}],props:[{k:"anchor",x:215,y:20,at:"wr"}],cap:["Arms up, band taut","Elbows down to your ribs"]},
+latpull:{pin:["hip",130,124],base:SEAT,k:[{u:175,f:175},{u:10,f:175}],props:[{k:"rect",x:104,y:128,w:70,h:8},{k:"anchor",x:200,y:18,at:"wr"},{k:"grip",at:"wr"}],cap:["Arms up","Pull bar to upper chest"]},
+facepull:{pin:PA,base:{},k:[{u:90,f:90},{u:-90,f:115}],props:[{k:"anchor",x:250,y:41,at:"wr"}],cap:["Arms straight, band taut","Pull to your face, elbows high"]},
+curl:{pin:PA,base:{},k:[{f:0},{f:150}],props:[{k:"db",at:"wr"}],cap:["Arms at your sides","Curl up, elbows pinned"]},
+hammer:{pin:PA,base:{},k:[{f:0},{f:150}],props:[{k:"db",at:"wr"}],cap:["Palms face each other","Curl up, elbows pinned"]},
+bandcurl:{pin:PA,base:{},k:[{f:0},{f:150}],props:[{k:"bandfoot",at:"wr"}],cap:["Stand on the band","Curl up, elbows pinned"]},
+tricext:{pin:PA,base:{},k:[{u:180,f:180},{u:195,f:-25}],props:[{k:"db",at:"wr"}],cap:["Arms straight overhead","Lower behind your head"]},
+benchdip:{pin:["wr",100,128],base:{t:180},k:[{u:-20,f:-20,h:67,s:67},{u:-85,f:20,h:84,s:84}],props:[{k:"rect",x:62,y:130,w:76,h:30}],cap:["Arms straight","Lower until elbows reach 90"]},
+pushdown:{pin:PA,base:{},k:[{u:0,f:105},{u:0,f:0}],props:[{k:"anchor",x:215,y:20,at:"wr"}],cap:["Elbows at your sides","Press down until straight"]},
+closepush:{pin:["toe",85,158],fit:{j:"wr",y:154},base:{u:0,f:0,fo:20},k:[{},{u:-75,f:30}],cap:["Hands under shoulders","Elbows brush your ribs"]},
+plank:{pin:["toe",85,158],fit:{j:"wr",y:154},base:{u:0,f:90,fo:20},hold:true,k:[{}],cap:["Hold: one straight line"]},
+sideplank:{pin:["toe",75,158],fit:{j:"wr",y:154},base:{u:0,f:0,u2:180,f2:180,fo:20},hold:true,k:[{}],cap:["Hold: hips high, body in a line"]},
+deadbug:{pin:LYING,base:{t:270,u:180,f:180,h:180,s:90},k:[{},{u2:270,f2:270,h:100,s:100}],cap:["Arms up, knees over hips","Lower opposite arm and leg"]},
+birddog:{pin:["wr",205,155],base:QUAD,k:[{},{u2:90,f2:90,h2:262,s2:262}],cap:["Hands under shoulders, knees under hips","Reach opposite arm and leg"]},
+mtnclimb:{pin:["wr",225,154],base:{t:112,u:0,f:0,h:292,s:292,fo:20},k:[{h2:62,s2:-60,fo2:90},{h:62,s:-60,fo:90,h2:292,s2:292,fo2:20}],cap:["Drive one knee forward","Switch legs quickly"]},
+legraise:{pin:LYING,base:{t:270,u:90,f:90},k:[{h:98,s:98},{h:180,s:180}],cap:["Legs low, back flat","Raise to vertical"]},
+hangknee:{...HANG,base:{t:180,u:180,f:180},k:[{h:0,s:0},{t:176,h:95,s:0}],cap:["Hang with straight legs","Curl knees toward chest"]},
+russian:{pin:["hip",150,153],base:{t:200,h:120,s:56},k:[{u:70,f:80},{u:30,f:30}],cap:["Lean back, hands together","Rotate side to side"]},
+pallof:{pin:PA,base:{},k:[{u:20,f:120},{u:90,f:90}],props:[{k:"anchor",x:30,y:86,at:"wr"}],cap:["Hands at your chest","Press out, resist the twist"]},
+brisk:{pin:["hip",150,92],base:{},k:[{h:25,s:15,h2:-25,s2:-45,u:-35,f:55,u2:35,f2:125},{h:-25,s:-45,h2:25,s2:15,u:35,f:125,u2:-35,f2:55}],cap:["Left leg forward","Right leg forward"]},
+jacks:{pin:["hip",150,92],base:{},k:[{u:5,f:5,u2:-5,f2:-5,h:2,s:2,h2:-2,s2:-2},{u:150,f:150,u2:-150,f2:-150,h:16,s:16,h2:-16,s2:-16}],cap:["Feet together, arms down","Jump wide, arms overhead"]},
+highknees:{pin:["hip",150,88],base:{},k:[{h:95,s:0,h2:0,s2:0,u:-35,f:55,u2:35,f2:125},{h:0,s:0,h2:95,s2:0,u:35,f:125,u2:-35,f2:55}],cap:["Right knee up","Left knee up"]},
+shadow:{pin:["hip",150,95],base:{t:175,h:30,s:-20,h2:-30,s2:-15,u2:40,f2:170},k:[{u:40,f:170},{u:90,f:90}],cap:["Guard up","Jab and return"]},
+catcow:{pin:["wr",205,155],base:QUAD,k:[{t:100,hd:-30},{t:118,hd:35}],cap:["Look up, belly drops","Round your back, chin tucked"]},
+wgs:{pin:PA,base:{t:125,u:0,f:0,h:80,s:-5,h2:-55,s2:-60,fo2:45},k:[{},{t:150,u:180,f:180}],cap:["Deep lunge, hand down","Rotate and reach up"]},
+armcirc:{pin:PA,base:{},k:[{u:90,f:90,u2:90,f2:90},{u:180,f:180,u2:180,f2:180},{u:270,f:270,u2:270,f2:270},{u:360,f:360,u2:360,f2:360}],cap:["Arms forward","Up","Back","Down"]},
+hipcirc:{pin:PA,base:{u:90,f:90},k:[{h2:85,s2:0},{h2:-30,s2:-60}],cap:["Lift the knee","Circle it out and back"]},
+hamstr:{pin:["hip",110,155],base:{t:180,h:90,s:90,fo:180},k:[{u:90,f:90},{t:110,u:70,f:60}],cap:["Sit tall, leg straight","Hinge forward from the hips"]},
+quadstr:{pin:PA,base:{u:90,f:90},k:[{},{h2:0,s2:-165,u2:-40,f2:-100}],cap:["Stand tall","Heel to glute, knees together"]},
+child:{pin:["kn",150,155],base:{h:60,s:270},k:[{t:180,u:0,f:0},{t:75,u:80,f:80}],cap:["Sit back on your heels","Fold forward, arms long"]},
+chestdoor:{pin:PA,base:{u:90,f:180},k:[{},{t:168,h2:40,s2:-10}],props:[{k:"wall",x:177}],cap:["Forearm on the frame","Step through, chest open"]}
+};
 
 /* ===== UI ===== */
 const $=s=>document.querySelector(s);
@@ -323,16 +493,48 @@ function fmtDate(s){const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1
 
 /* sheet */
 function openSheet(html){const s=$("#sheet");s.innerHTML='<div class="scrim" data-act="closeSheet"></div><div class="panel" role="dialog" aria-modal="true">'+html+"</div>";s.hidden=false;document.body.classList.add("lock");}
-function closeSheet(){$("#sheet").hidden=true;document.body.classList.remove("lock");}
+function closeSheet(){vzStop();$("#sheet").hidden=true;document.body.classList.remove("lock");}
+/* animated demo */
+let vzRun=null;
+function vzStop(){if(vzRun){cancelAnimationFrame(vzRun.raf);vzRun=null;}}
+function vzMount(id){
+  vzStop();
+  const spec=VIZ[id],box=$("#vzBox");if(!spec||!box)return;
+  const keys=vzKeys(spec),W=spec.vb?spec.vb[0]:300,H=spec.vb?spec.vb[1]:180;
+  const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce||spec.hold||keys.length<2){
+    const pick=spec.hold||keys.length<2?[0]:[0,keys.length-1];
+    box.innerHTML='<div class="vzrow">'+pick.map(i=>'<figure><svg class="vz" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(spec.cap[i]||"Exercise position")+'">'+vzDraw(spec,keys[i])+"</svg><figcaption>"+esc(spec.cap[i]||"")+"</figcaption></figure>").join("")+"</div>";
+    return;
+  }
+  box.innerHTML='<svg class="vz" id="vzSvg" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="Animated demonstration of '+esc(BYID[id].name)+'"></svg><p class="vzcap" id="vzCap" aria-live="off"></p><div class="row"><button class="btn ghost sm" data-act="vzPause" id="vzPause">Pause</button><button class="chip" data-act="vzSlow" id="vzSlow" aria-pressed="false">Slow motion</button></div>';
+  const n=keys.length,seq=[];for(let i=0;i<n;i++)seq.push(i);for(let i=n-2;i>=1;i--)seq.push(i);
+  const st={paused:false,slow:false,t:0,last:performance.now(),raf:0};vzRun=st;
+  const svg=$("#vzSvg"),cap=$("#vzCap");
+  function frame(now){
+    if(vzRun!==st)return;
+    const dt=now-st.last;st.last=now;if(!st.paused)st.t+=dt;
+    const k=st.slow?2:1,Hd=450*k,D=1000*k,seg=Hd+D,total=seg*seq.length;
+    const t=st.t%total,i=Math.floor(t/seg),u=t-i*seg,a=seq[i],b=seq[(i+1)%seq.length];
+    let pose,label;
+    if(u<Hd){pose=keys[a];label=spec.cap[a];}
+    else{const p=(u-Hd)/D;pose=vzLerp(keys[a],keys[b],vzEase(p));label=spec.cap[p>.5?b:a];}
+    svg.innerHTML=vzDraw(spec,pose);if(cap.textContent!==label)cap.textContent=label||"";
+    st.raf=requestAnimationFrame(frame);
+  }
+  st.raf=requestAnimationFrame(frame);
+}
 function exSheet(id){
   const e=BYID[id];if(!e)return;
   const eq=e.eq.length?e.eq.map(t=>t.split("+").map(k=>EQ_LABEL[k]).join(" + ")).join(" or "):"No equipment";
   openSheet('<div class="row sb"><h2>'+esc(e.name)+'</h2><button class="btn ghost sm" data-act="closeSheet">Close</button></div>'+
   '<p class="muted small">'+esc(e.mus)+" · "+esc(eq)+(e.dose?" · "+esc(e.dose):"")+"</p>"+
+  (VIZ[id]?'<div id="vzBox" class="vzbox"></div>':"")+
   "<div><h3>How to do it</h3><ol>"+e.steps.map(s=>"<li>"+esc(s)+"</li>").join("")+"</ol></div>"+
   "<div><h3>Cues</h3><ul>"+e.cues.map(s=>"<li>"+esc(s)+"</li>").join("")+"</ul></div>"+
   "<div><h3>Common mistakes</h3><ul>"+e.mist.map(s=>"<li>"+esc(s)+"</li>").join("")+"</ul></div>"+
-  '<a class="btn ghost" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(e.name+" proper form")+'">Watch a demo video</a>');
+  '<a class="btn ghost" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(e.name+" proper form")+'">Watch a real-person video</a>');
+  vzMount(id);
 }
 
 /* timer */
@@ -515,6 +717,8 @@ document.addEventListener("click",ev=>{
   case "tab":ui.tab=b.dataset.v;ui.confirmRegen=false;ui.confirmReset=false;render();break;
   case "info":exSheet(b.dataset.id);break;
   case "closeSheet":closeSheet();break;
+  case "vzPause":if(vzRun){vzRun.paused=!vzRun.paused;b.textContent=vzRun.paused?"Play":"Pause";}break;
+  case "vzSlow":if(vzRun){vzRun.slow=!vzRun.slow;b.setAttribute("aria-pressed",String(vzRun.slow));}break;
   case "toggleWarm":ui.warm=!ui.warm;render(true);break;
   case "start":startSession(+b.dataset.d);break;
   case "chip":{
