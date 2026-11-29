@@ -103,7 +103,7 @@ svg.vz{width:100%;height:auto;display:block;background:var(--bg);border-radius:1
 <div id="toast" hidden role="status"></div>
 <script>
 /* ===== DATA ===== */
-const EQ_LABEL={dumbbell:"Dumbbells",barbell:"Barbell & rack",kettlebell:"Kettlebell",band:"Resistance band",pullup:"Pull-up bar",bench:"Bench or sturdy box",machine:"Gym machines / cables"};
+const EQ_LABEL={dumbbell:"Dumbbells",barbell:"Barbell & rack",kettlebell:"Kettlebell",band:"Resistance band",pullup:"Pull-up bar",bench:"Bench or sturdy box",machine:"Gym machines / cables",mat:"Yoga mat"};
 const LOAD_KEYS=["dumbbell","barbell","kettlebell","machine"];
 const X=(id,name,pat,mus,eq,lvl,steps,cues,mist,o)=>Object.assign({id,name,pat,mus,eq,lvl,type:"reps",avoid:[],steps:steps.split("|"),cues:cues.split("|"),mist:mist.split("|")},o||{});
 const LIB=[
@@ -174,10 +174,27 @@ X("hipcirc","Hip Circles","warm","Hips",[],1,"Stand on one leg, holding a wall i
 X("hamstr","Hamstring Stretch","cool","Hamstrings",[],1,"Sit on the floor with one leg straight and the other knee bent.|Hinge forward from your hips with a flat back until you feel a stretch behind the thigh.|Hold, then switch legs.","Hinge, do not round","Bouncing",{dose:"30 s each leg"}),
 X("quadstr","Standing Quad Stretch","cool","Quads",[],1,"Stand holding a wall, bend one knee and hold your ankle behind you.|Keep your knees together and tuck your hips under.|Hold, then switch legs.","Knees together, hips tucked","Arching the lower back",{dose:"30 s each leg"}),
 X("child","Child's Pose","cool","Back, hips, shoulders",[],1,"Kneel and sit your hips back toward your heels.|Reach your arms forward along the floor.|Breathe slowly into your back.","Relax your shoulders","Forcing the stretch",{dose:"45 s"}),
-X("chestdoor","Doorway Chest Stretch","cool","Chest, front shoulders",[],1,"Stand in a doorway with your forearm on the frame, elbow at shoulder height.|Step through gently until you feel a stretch across your chest.|Hold, then switch arms.","Gentle, never painful","Pushing into pain",{dose:"30 s each arm"})
+X("chestdoor","Doorway Chest Stretch","cool","Chest, front shoulders",[],1,"Stand in a doorway with your forearm on the frame, elbow at shoulder height.|Step through gently until you feel a stretch across your chest.|Hold, then switch arms.","Gentle, never painful","Pushing into pain",{dose:"30 s each arm"}),
+X("march","March in Place","warm","Legs, heart rate",[],1,"Stand tall with your arms bent at your sides.|March on the spot, lifting each knee to about hip height or a little lower.|Swing your opposite arm with each step.|Speed up slightly each 15 seconds to raise your heart rate.","Tall chest, relaxed shoulders|Land softly","Slouching forward|Stomping",{dose:"60 s"}),
+X("legswing","Leg Swings","warm","Hips, hamstrings",[],1,"Stand side-on to a wall and rest one hand on it for balance.|Swing the outer leg forward and back like a pendulum, keeping it fairly straight.|Start small and let the swing grow a little each rep.|Switch legs after the set.","Stay tall, do not lean with the swing|Loose, relaxed leg","Swinging violently|Arching your lower back",{dose:"10 per leg"}),
+X("sidebend","Standing Side Bend","warm","Sides of the torso",[],1,"Stand tall with feet hip-width apart and both arms overhead.|Reach up and lean slowly to one side, keeping your hips still.|Return to the middle, then lean to the other side.","Reach up first, then over|Hips stay level","Leaning forward or back|Shrugging the shoulders",{dose:"8 per side"}),
+X("inchworm","Inchworm","warm","Hamstrings, shoulders, core",[],2,"Stand tall, then fold forward and place your hands on the floor, bending your knees if you need to.|Walk your hands forward until you are in a high plank.|Hold for a breath, then walk your hands back to your feet.|Stand up tall and repeat.","Move slowly and breathe|Keep your core braced in the plank","Letting the hips sag in the plank|Rushing the walk-out",{dose:"5 slow reps",avoid:["wrist"]}),
+X("calfwall","Wall Calf Stretch","cool","Calves",[],1,"Stand an arm's length from a wall and place both hands on it.|Step one foot back, keeping that leg straight and the heel on the floor.|Bend the front knee and lean toward the wall until you feel a stretch in the back calf.|Hold, then switch legs.","Back heel stays down|Toes point straight ahead","Lifting the back heel|Bouncing",{dose:"30 s each leg"}),
+X("fold","Standing Forward Fold","cool","Hamstrings, lower back",[],1,"Stand with feet hip-width apart.|Hinge at your hips and fold forward, bending your knees as much as you need.|Hold your elbows and let your head and arms hang heavy.|Roll up slowly to stand.","Soft knees, relaxed neck|Breathe slowly","Locking the knees hard|Forcing the stretch",{dose:"30 s",avoid:["back"]}),
+X("shstr","Cross-Body Shoulder Stretch","cool","Back of the shoulder",[],1,"Stand tall and bring one arm straight across your chest.|Hook your other forearm behind that elbow and gently pull it toward you.|Keep your shoulders down and breathe.|Hold, then switch arms.","Shoulders away from your ears|Pull gently","Twisting your torso|Pulling hard",{dose:"30 s each arm"}),
+X("breath","Standing Deep Breathing","cool","Whole body, recovery",[],1,"Stand tall with your arms by your sides.|Breathe in slowly through your nose for about 4 seconds as you raise your arms overhead.|Breathe out slowly through your mouth for about 6 seconds as you lower your arms.|Let your heart rate settle with each breath.","Belly and ribs expand as you inhale|Long, slow exhale","Rushing the breaths|Raising your shoulders",{dose:"6 slow breaths"}),
+X("dog","Downward Dog","cool","Hamstrings, calves, shoulders",["mat"],1,"Start on hands and knees on your mat.|Tuck your toes and lift your hips up and back so your body forms an upside-down V.|Press your hands into the mat and let your heels reach toward the floor, bending the knees if needed.|Hold, breathing slowly.","Long spine, hips high|Heels reach down, they do not have to touch","Rounding the upper back|Locking the knees hard",{dose:"5 slow breaths",avoid:["wrist","shoulder"]}),
+X("cobra","Cobra Stretch","cool","Abs, chest, lower back",["mat"],1,"Lie face down on your mat with your hands under your shoulders.|Press gently into your hands and lift your chest, keeping your hips on the floor.|Keep your shoulders relaxed and your neck long.|Lower slowly.","Use your back more than your arms|Shoulders down, away from the ears","Cranking your neck back|Pushing so high it pinches your lower back",{dose:"5 slow breaths",avoid:["back","wrist"]}),
+X("savasana","Final Rest","cool","Whole body, recovery",["mat"],1,"Lie flat on your back on your mat with your legs relaxed and your arms a little away from your sides, palms up.|Close your eyes and let your whole body feel heavy.|Breathe slowly and softly.|Stay still for one to two minutes.","Relax your jaw and shoulders|Slow, quiet breathing","Checking your phone|Rushing it",{dose:"1–2 min"})
 ];
 const BYID={};LIB.forEach(e=>BYID[e.id]=e);
-const WARM=["catcow","wgs","armcirc","hipcirc"],COOL=["hamstr","quadstr","child","chestdoor"];
+function dailyRoutine(p){
+  const mat=(p.equipment||[]).indexOf("mat")>=0;
+  return{
+    warm:mat?["march","armcirc","legswing","sidebend","hipcirc","catcow","wgs","inchworm"]:["march","armcirc","legswing","sidebend","hipcirc","wgs","inchworm"],
+    cool:mat?["breath","fold","quadstr","calfwall","hamstr","chestdoor","shstr","dog","cobra","child","savasana"]:["breath","fold","quadstr","calfwall","hamstr","chestdoor","shstr"]
+  };
+}
 const CAT={squat:"Legs",hinge:"Legs",lunge:"Legs",glute:"Legs",calf:"Legs",hpush:"Push",vpush:"Push",tri:"Push",delt:"Push",hpull:"Pull",vpull:"Pull",bi:"Pull",rear:"Pull",core:"Core",cardio:"Cardio",warm:"Mobility",cool:"Mobility"};
 const SPLITS={
 1:[["Full body","full"]],
@@ -374,9 +391,10 @@ function vzDraw(spec,p){
   return s;
 }
 function vzSVG(spec,p,label){
-  const W=spec.vb?spec.vb[0]:300,H=spec.vb?spec.vb[1]:180;
-  return'<svg class="vz" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+(label||"Exercise demonstration")+'">'+vzDraw(spec,p)+"</svg>";
+  return'<svg class="vz" viewBox="'+vzVB(spec)+'" role="img" aria-label="'+(label||"Exercise demonstration")+'">'+vzDraw(spec,p)+"</svg>";
 }
+
+function vzVB(spec){const W=spec.vb?spec.vb[0]:300,H=spec.vb?spec.vb[1]:180,y=spec.vy||0;return"0 "+y+" "+W+" "+(H-y);}
 /* ===== DEMO POSES ===== */
 const PA=["an",150,155];
 const LYING=["hip",130,155];
@@ -453,6 +471,17 @@ quadstr:{pin:PA,base:{u:90,f:90},k:[{},{h2:0,s2:-165,u2:-40,f2:-100}],cap:["Stan
 child:{pin:["kn",150,155],base:{h:60,s:270},k:[{t:180,u:0,f:0},{t:75,u:80,f:80}],cap:["Sit back on your heels","Fold forward, arms long"]},
 chestdoor:{pin:PA,base:{u:90,f:180},k:[{},{t:168,h2:40,s2:-10}],props:[{k:"wall",x:177}],cap:["Forearm on the frame","Step through, chest open"]}
 };
+VIZ.march={pin:["hip",150,88],base:{},k:[{h:70,s:0,h2:0,s2:0,u:-35,f:55,u2:35,f2:125},{h:0,s:0,h2:70,s2:0,u:35,f:125,u2:-35,f2:55}],cap:["Right knee up","Left knee up"]};
+VIZ.legswing={pin:PA,base:{u:90,f:90},k:[{h2:55,s2:5},{h2:-35,s2:-45}],props:[{k:"wall",x:200}],cap:["Swing forward","Swing back"]};
+VIZ.sidebend={vy:-16,pin:PA,base:{},k:[{t:162,u:162,f:162,u2:162,f2:162},{t:198,u:198,f:198,u2:198,f2:198}],cap:["Reach up and lean right","Reach up and lean left"]};
+VIZ.inchworm={pin:["toe",155,157],base:{u:0,f:0},k:[{fo:90},{t:60,fo:90},{t:115,h:295,s:295,fo:20}],cap:["Stand tall","Fold forward, hands down","Walk hands out to a plank"]};
+VIZ.calfwall={pin:["an",120,155],base:{u:90,f:90},k:[{},{t:155,u:75,f:80,h:-25,s:-25,h2:40,s2:-20}],props:[{k:"wall",x:216}],cap:["Stand an arm's length from the wall","Back leg straight, heel down, lean in"]};
+VIZ.fold={pin:["toe",155,157],base:{},k:[{fo:90},{t:30,u:0,f:170,h:3,s:3,fo:90}],cap:["Stand tall","Hinge and fold, let your head hang"]};
+VIZ.shstr={pin:PA,base:{u:-90,f:-90,u2:-30,f2:-120},hold:true,k:[{}],cap:["Hold: pull the arm across your chest"]};
+VIZ.breath={vy:-16,pin:["hip",150,92],base:{},k:[{u:5,f:5,u2:-5,f2:-5},{u:160,f:160,u2:-160,f2:-160}],cap:["Breathe out slowly","Breathe in, arms overhead"]};
+VIZ.dog={...VIZ.pike,hold:true,k:[{}],cap:["Hold: hips high, heels reaching down"]};
+VIZ.cobra={pin:["hip",110,153],base:{t:90,u:270,f:270,h:270,s:270,fo:270},k:[{},{t:145,u:360,f:360}],cap:["Lie face down, hands by your chest","Lift your chest, hips stay down"]};
+VIZ.savasana={pin:LYING,base:{t:270,u:95,f:95,h:90,s:90,fo:180},hold:true,k:[{}],cap:["Hold: lie flat, breathe slowly"]};
 
 /* ===== UI ===== */
 const $=s=>document.querySelector(s);
@@ -462,10 +491,12 @@ const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],WDF=["Sunday","Monday","Tue
 const GOALS={fatloss:"Lose fat",muscle:"Build muscle",strength:"Get stronger",endurance:"Build stamina",general:"General fitness"};
 const LEVELS={1:"Beginner",2:"Intermediate",3:"Advanced"};
 const INJ={knee:"Knee",shoulder:"Shoulder",back:"Lower back",wrist:"Wrist"};
-const blank=()=>({v:1,profile:null,plan:null,logs:[],weights:[],session:null,updated:0});
+const blank=()=>({v:1,profile:null,plan:null,logs:[],weights:[],session:null,mob:{warm:[],cool:[]},updated:0});
 let S=blank();
 try{const t=localStorage.getItem(KEY);if(t)S=Object.assign(blank(),JSON.parse(t));}catch(e){}
-const ui={tab:"today",form:null,libQ:"",libCat:"All",libMine:true,openDay:null,warm:false,confirmRegen:false,confirmReset:false};
+function fixMob(){if(!S.mob||!S.mob.warm||!S.mob.cool)S.mob={warm:[],cool:[]};}
+fixMob();
+const ui={tab:"today",form:null,libQ:"",libCat:"All",libMine:true,openDay:null,warm:false,cool:false,confirmRegen:false,confirmReset:false};
 let dbDoc=null,saveT=null,timer=null,tick=null,actx=null;
 
 function save(){
@@ -482,7 +513,7 @@ async function initDb(){
     let remote=null;
     try{const snap=await doc.get();const d=snap&&(typeof snap.data==="function"?snap.data():snap);if(d&&d.json)remote=JSON.parse(d.json);}catch(e){}
     dbDoc=doc;
-    if(remote&&(remote.updated||0)>(S.updated||0)){S=Object.assign(blank(),remote);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}render();}
+    if(remote&&(remote.updated||0)>(S.updated||0)){S=Object.assign(blank(),remote);fixMob();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}render();}
     else if(S.profile)save();
   }catch(e){}
 }
@@ -500,14 +531,14 @@ function vzStop(){if(vzRun){cancelAnimationFrame(vzRun.raf);vzRun=null;}}
 function vzMount(id){
   vzStop();
   const spec=VIZ[id],box=$("#vzBox");if(!spec||!box)return;
-  const keys=vzKeys(spec),W=spec.vb?spec.vb[0]:300,H=spec.vb?spec.vb[1]:180;
+  const keys=vzKeys(spec),VB=vzVB(spec);
   const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(reduce||spec.hold||keys.length<2){
     const pick=spec.hold||keys.length<2?[0]:[0,keys.length-1];
-    box.innerHTML='<div class="vzrow">'+pick.map(i=>'<figure><svg class="vz" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+esc(spec.cap[i]||"Exercise position")+'">'+vzDraw(spec,keys[i])+"</svg><figcaption>"+esc(spec.cap[i]||"")+"</figcaption></figure>").join("")+"</div>";
+    box.innerHTML='<div class="vzrow">'+pick.map(i=>'<figure><svg class="vz" viewBox="'+VB+'" role="img" aria-label="'+esc(spec.cap[i]||"Exercise position")+'">'+vzDraw(spec,keys[i])+"</svg><figcaption>"+esc(spec.cap[i]||"")+"</figcaption></figure>").join("")+"</div>";
     return;
   }
-  box.innerHTML='<svg class="vz" id="vzSvg" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="Animated demonstration of '+esc(BYID[id].name)+'"></svg><p class="vzcap" id="vzCap" aria-live="off"></p><div class="row"><button class="btn ghost sm" data-act="vzPause" id="vzPause">Pause</button><button class="chip" data-act="vzSlow" id="vzSlow" aria-pressed="false">Slow motion</button></div>';
+  box.innerHTML='<svg class="vz" id="vzSvg" viewBox="'+VB+'" role="img" aria-label="Animated demonstration of '+esc(BYID[id].name)+'"></svg><p class="vzcap" id="vzCap" aria-live="off"></p><div class="row"><button class="btn ghost sm" data-act="vzPause" id="vzPause">Pause</button><button class="chip" data-act="vzSlow" id="vzSlow" aria-pressed="false">Slow motion</button></div>';
   const n=keys.length,seq=[];for(let i=0;i<n;i++)seq.push(i);for(let i=n-2;i>=1;i--)seq.push(i);
   const st={paused:false,slow:false,t:0,last:performance.now(),raf:0};vzRun=st;
   const svg=$("#vzSvg"),cap=$("#vzCap");
@@ -588,12 +619,14 @@ function dayCard(day,di,mode){
   return '<div class="card"><div class="row sb"><div><h2>'+esc(day.name)+'</h2><p class="muted small">'+(day.weekday!=null?WDF[day.weekday]+" · ":"")+"about "+mins+" min · "+day.exs.length+" exercises</p></div></div>"+
   day.exs.map((it,i)=>{const e=BYID[it.id];return '<div class="ex"><span class="idx">'+(i+1)+'</span><div class="nm"><button class="link" data-act="info" data-id="'+e.id+'"><b>'+esc(e.name)+'</b></button><span class="muted small">'+esc(e.mus)+'</span></div><div style="text-align:right"><b>'+esc(rxText(it))+"</b>"+(mode==="plan"?'<br><button class="link small" data-act="swap" data-d="'+di+'" data-i="'+i+'">Swap</button>':"")+"</div></div>";}).join("")+"</div>";
 }
-function warmBlock(){
-  return '<div class="card"><button class="link row sb" style="width:100%" data-act="toggleWarm" aria-expanded="'+ui.warm+'"><b>Warm-up, about 5 min</b><span>'+(ui.warm?"Hide":"Show")+"</span></button>"+(ui.warm?WARM.map(id=>'<div class="ex"><div class="nm"><button class="link" data-act="info" data-id="'+id+'"><b>'+esc(BYID[id].name)+'</b></button></div><span class="muted small">'+esc(BYID[id].dose)+"</span></div>").join("")+'<p class="hint">Then do one light set of your first exercise before the working sets.</p>':"")+"</div>";
+function mobBlock(kind){
+  const r=dailyRoutine(S.profile),ids=r[kind],open=ui[kind],done=S.mob[kind].indexOf(todayStr())>=0;
+  const title=kind==="warm"?"Warm-up":"Cool-down",mins=kind==="warm"?"6 to 8 min":ids.length>7?"10 to 12 min":"7 to 9 min";
+  return '<div class="card"><button class="link row sb" style="width:100%" data-act="toggleMob" data-k="'+kind+'" aria-expanded="'+open+'"><b>'+title+", about "+mins+"</b><span>"+(open?"Hide":"Show")+"</span></button>"+
+  (open?ids.map(id=>'<div class="ex"><div class="nm"><button class="link" data-act="info" data-id="'+id+'"><b>'+esc(BYID[id].name)+'</b></button><span class="muted small">'+esc(BYID[id].mus)+'</span></div><span class="muted small" style="text-align:right">'+esc(BYID[id].dose)+"</span></div>").join("")+(kind==="warm"?'<p class="hint">Then do one light set of your first exercise before the working sets.</p>':'<p class="hint">Breathe slowly and never force a stretch into pain.</p>'):"")+
+  '<button class="btn '+(done?"ghost":"")+' sm" style="align-self:flex-start" data-act="markMob" data-k="'+kind+'">'+(done?"Done today, tap to undo":"Mark "+title.toLowerCase()+" done")+"</button></div>";
 }
-function coolBlock(){
-  return '<div class="card"><b>Cool-down, about 5 min</b>'+COOL.map(id=>'<div class="ex"><div class="nm"><button class="link" data-act="info" data-id="'+id+'"><b>'+esc(BYID[id].name)+'</b></button></div><span class="muted small">'+esc(BYID[id].dose)+"</span></div>").join("")+"</div>";
-}
+const warmBlock=()=>mobBlock("warm"),coolBlock=()=>mobBlock("cool");
 function vToday(){
   const p=S.profile,now=new Date(),h=now.getHours();
   const hello=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
@@ -606,7 +639,7 @@ function vToday(){
   }else{
     const next=S.plan.days.map((d,i)=>({d,i,w:(d.weekday-now.getDay()+7)%7})).sort((a,b)=>a.w-b.w)[0];
     o+='<div class="card"><h2>Rest day</h2><p class="muted">Recovery is when you get stronger. Walk, stretch and sleep well.</p><p>Next workout: <b>'+esc(next.d.name)+"</b> on "+WDF[next.d.weekday]+".</p></div>"+
-    '<div class="card"><b>Want to train anyway?</b><div class="chips">'+S.plan.days.map((d,i)=>'<button class="chip" data-act="start" data-d="'+i+'">'+esc(d.name)+"</button>").join("")+"</div></div>"+coolBlock();
+    '<div class="card"><b>Want to train anyway?</b><div class="chips">'+S.plan.days.map((d,i)=>'<button class="chip" data-act="start" data-d="'+i+'">'+esc(d.name)+"</button>").join("")+"</div></div>"+warmBlock()+coolBlock();
   }
   return o;
 }
@@ -656,6 +689,7 @@ function vProgress(){
   const last=ws.length?ws[ws.length-1].kg:S.profile.weight;
   return '<header><h1>Progress</h1></header><div class="card"><div class="grid3"><div class="stat"><span class="muted small">This week</span><b>'+thisWeek+"/"+S.plan.days.length+'</b></div><div class="stat"><span class="muted small">Total workouts</span><b>'+S.logs.length+'</b></div><div class="stat"><span class="muted small">Weight</span><b>'+esc(last)+' kg</b></div></div></div>'+
   '<div class="card"><h3>Body weight</h3>'+chart(ws)+'<div class="row"><input class="in" id="wIn" inputmode="decimal" placeholder="Today\'s weight in kg" aria-label="Today\'s weight in kg"><button class="btn" data-act="addWeight">Log</button></div></div>'+
+  '<div class="card"><h3>Daily mobility</h3><div class="grid2"><div class="stat"><span class="muted small">Warm-ups this week</span><b>'+S.mob.warm.filter(d=>d>=wk).length+'/7</b></div><div class="stat"><span class="muted small">Cool-downs this week</span><b>'+S.mob.cool.filter(d=>d>=wk).length+'/7</b></div></div></div>'+
   '<div class="card"><h3>Personal bests</h3>'+(pbl.length?pbl.map(id=>'<div class="ex"><div class="nm"><b>'+esc(BYID[id].name)+'</b><span class="muted small">'+fmtDate(pbs[id].date)+'</span></div><b>'+pbs[id].w+" kg × "+pbs[id].r+"</b></div>").join(""):'<p class="muted small">Log weighted sets in a workout and your best lifts appear here.</p>')+"</div>"+
   '<div class="card"><h3>Recent workouts</h3>'+(S.logs.length?S.logs.slice(-8).reverse().map(l=>{const sets=l.exs.reduce((a,x)=>a+x.sets.filter(s=>s.done).length,0);return '<div class="ex"><div class="nm"><b>'+esc(l.name)+'</b><span class="muted small">'+fmtDate(l.date)+(l.mins?" · "+l.mins+" min":"")+'</span></div><span class="muted small">'+sets+" sets</span></div>";}).join(""):'<p class="muted small">No workouts logged yet. Start one from the Today tab.</p>')+"</div>";
 }
@@ -719,7 +753,8 @@ document.addEventListener("click",ev=>{
   case "closeSheet":closeSheet();break;
   case "vzPause":if(vzRun){vzRun.paused=!vzRun.paused;b.textContent=vzRun.paused?"Play":"Pause";}break;
   case "vzSlow":if(vzRun){vzRun.slow=!vzRun.slow;b.setAttribute("aria-pressed",String(vzRun.slow));}break;
-  case "toggleWarm":ui.warm=!ui.warm;render(true);break;
+  case "toggleMob":ui[b.dataset.k]=!ui[b.dataset.k];render(true);break;
+  case "markMob":{const a=S.mob[b.dataset.k],i=a.indexOf(todayStr());if(i>=0)a.splice(i,1);else a.push(todayStr());save();render(true);break;}
   case "start":startSession(+b.dataset.d);break;
   case "chip":{
     const g=b.dataset.g,v=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v,f=ui.form,pressed=b.getAttribute("aria-pressed")==="true";
@@ -759,7 +794,7 @@ document.addEventListener("click",ev=>{
   case "copyExport":{const t=$("#expTxt");t.select();try{navigator.clipboard.writeText(t.value).then(()=>toast("Copied"),()=>toast("Select the text and copy it manually."));}catch(e){toast("Select the text and copy it manually.");}break;}
   case "importData":openSheet('<h2>Import</h2><p class="muted small">Paste an export here. This replaces the data on this device.</p><textarea class="in" id="impTxt" placeholder="Paste exported text"></textarea><p class="err" id="ierr"></p><div class="row"><button class="btn" data-act="doImport">Restore</button><button class="btn ghost" data-act="closeSheet">Cancel</button></div>');break;
   case "doImport":{
-    try{const o=JSON.parse($("#impTxt").value);if(!o||!o.profile||!o.plan)throw 0;S=Object.assign(blank(),o);save();closeSheet();ui.tab="today";ui.form=null;render();toast("Data restored");}
+    try{const o=JSON.parse($("#impTxt").value);if(!o||!o.profile||!o.plan)throw 0;S=Object.assign(blank(),o);fixMob();save();closeSheet();ui.tab="today";ui.form=null;render();toast("Data restored");}
     catch(e){$("#ierr").textContent="That text is not a valid export. Copy the whole export and try again.";}
     break;}
   case "askReset":ui.confirmReset=true;render(true);break;
