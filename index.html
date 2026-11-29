@@ -185,9 +185,24 @@ X("shstr","Cross-Body Shoulder Stretch","cool","Back of the shoulder",[],1,"Stan
 X("breath","Standing Deep Breathing","cool","Whole body, recovery",[],1,"Stand tall with your arms by your sides.|Breathe in slowly through your nose for about 4 seconds as you raise your arms overhead.|Breathe out slowly through your mouth for about 6 seconds as you lower your arms.|Let your heart rate settle with each breath.","Belly and ribs expand as you inhale|Long, slow exhale","Rushing the breaths|Raising your shoulders",{dose:"6 slow breaths"}),
 X("dog","Downward Dog","cool","Hamstrings, calves, shoulders",["mat"],1,"Start on hands and knees on your mat.|Tuck your toes and lift your hips up and back so your body forms an upside-down V.|Press your hands into the mat and let your heels reach toward the floor, bending the knees if needed.|Hold, breathing slowly.","Long spine, hips high|Heels reach down, they do not have to touch","Rounding the upper back|Locking the knees hard",{dose:"5 slow breaths",avoid:["wrist","shoulder"]}),
 X("cobra","Cobra Stretch","cool","Abs, chest, lower back",["mat"],1,"Lie face down on your mat with your hands under your shoulders.|Press gently into your hands and lift your chest, keeping your hips on the floor.|Keep your shoulders relaxed and your neck long.|Lower slowly.","Use your back more than your arms|Shoulders down, away from the ears","Cranking your neck back|Pushing so high it pinches your lower back",{dose:"5 slow breaths",avoid:["back","wrist"]}),
-X("savasana","Final Rest","cool","Whole body, recovery",["mat"],1,"Lie flat on your back on your mat with your legs relaxed and your arms a little away from your sides, palms up.|Close your eyes and let your whole body feel heavy.|Breathe slowly and softly.|Stay still for one to two minutes.","Relax your jaw and shoulders|Slow, quiet breathing","Checking your phone|Rushing it",{dose:"1–2 min"})
+X("savasana","Final Rest","cool","Whole body, recovery",["mat"],1,"Lie flat on your back on your mat with your legs relaxed and your arms a little away from your sides, palms up.|Close your eyes and let your whole body feel heavy.|Breathe slowly and softly.|Stay still for one to two minutes.","Relax your jaw and shoulders|Slow, quiet breathing","Checking your phone|Rushing it",{dose:"1–2 min"}),
+X("kneesout","Squat, Knees Pushed Out","knee","Glutes, hips, quads",[],1,"Stand with feet shoulder-width apart and toes turned out slightly.|Sit back and down as if onto a chair.|As you go down, gently push your knees out so they stay in line with your second toe, not drifting inward.|Press the floor apart with your feet as you stand.","Knees track over the middle toes|Weight spread across the whole foot","Knees collapsing inward|Heels lifting",{dose:"2 x 10"}),
+X("bandsquat","Banded Squat","knee","Glutes, hips",["band"],1,"Place a resistance band just above your knees and stand with feet shoulder-width apart.|Sit back and down while pushing your knees out against the band.|Keep the knees pressing out the whole way down and up.|Stand tall and squeeze your glutes at the top.","Constant outward pressure on the band|Chest up, whole foot grounded","Letting the knees cave in at the bottom|Rushing the reps",{dose:"2 x 12"}),
+X("bandbridge","Banded Glute Bridge","knee","Glutes, outer hips",["band"],1,"Lie on your back with knees bent and a band just above your knees.|Press your knees gently out into the band.|Lift your hips until your body makes a straight line from shoulders to knees.|Hold for a second, then lower slowly.","Push the knees out the whole time|Squeeze your glutes at the top","Knees drifting inward|Arching your lower back",{dose:"2 x 12"}),
+X("clam","Clamshell","knee","Outer hip, glute medius",["mat"],1,"Lie on your side on the mat with hips and knees bent and heels in line with your spine.|Stack your hips and keep your feet together.|Lift your top knee as high as you can without rolling your hips back.|Lower slowly. Finish all reps, then switch sides.","Hips stay stacked, do not roll back|Feel it in the side of your hip","Rolling the pelvis backward|Using momentum",{dose:"2 x 15 per side"}),
+X("wallsit","Wall Sit","knee","Quads, glutes",[],1,"Stand with your back against a wall and feet about a step in front.|Slide down until your thighs are about parallel to the floor.|Keep your knees in line with your toes, pushing them slightly out.|Hold, breathing normally, then slide back up.","Knees over the middle toes|Back flat on the wall","Knees falling inward|Sitting too low too soon",{type:"sec",dose:"3 x 30 s"}),
+X("balance","Single-Leg Balance","knee","Hips, ankles, glutes",[],1,"Stand tall next to a wall or chair for support if needed.|Lift one foot slightly and balance on the other leg.|Keep your standing knee soft and pointing over your middle toes.|Hold, then switch legs. Progress by closing your eyes or not touching the wall.","Standing knee stays over the toes|Hips level","Knee collapsing inward|Hiking your hip",{type:"sec",dose:"3 x 30 s per leg"}),
+X("stepdown","Slow Step-Down","knee","Quads, glutes, hip control",["bench"],2,"Stand on the edge of a sturdy box or step on one leg.|Slowly bend the standing knee and lower the other heel toward the floor, taking about 3 seconds.|Keep the standing knee over your middle toes, not collapsing inward.|Tap the heel lightly, then stand back up. Finish one side, then switch.","Slow and controlled on the way down|Hips stay level","Knee diving inward|Dropping fast",{dose:"2 x 8 per leg",avoid:["knee"]}),
+X("butterfly","Butterfly Stretch","cool","Inner thighs, hips",["mat"],1,"Sit tall on your mat and bring the soles of your feet together.|Let your knees fall out to the sides, holding your feet.|Sit tall and lean forward slightly from the hips until you feel a gentle stretch in your inner thighs.|Breathe slowly and hold.","Sit tall, long spine|Let gravity do the work","Pushing the knees down with force|Rounding the back",{dose:"45 s"})
 ];
 const BYID={};LIB.forEach(e=>BYID[e.id]=e);
+function kneeRoutine(p){
+  const have=new Set(p.equipment||[]);
+  const order=["clam","bandbridge","kneesout","bandsquat","wallsit","balance","stepdown","butterfly"];
+  const ids=order.filter(id=>haveEq(BYID[id],have));
+  if(have.has("band"))ids.splice(ids.indexOf("kneesout"),1);
+  return ids;
+}
 function dailyRoutine(p){
   const mat=(p.equipment||[]).indexOf("mat")>=0;
   return{
@@ -195,7 +210,7 @@ function dailyRoutine(p){
     cool:mat?["breath","fold","quadstr","calfwall","hamstr","chestdoor","shstr","dog","cobra","child","savasana"]:["breath","fold","quadstr","calfwall","hamstr","chestdoor","shstr"]
   };
 }
-const CAT={squat:"Legs",hinge:"Legs",lunge:"Legs",glute:"Legs",calf:"Legs",hpush:"Push",vpush:"Push",tri:"Push",delt:"Push",hpull:"Pull",vpull:"Pull",bi:"Pull",rear:"Pull",core:"Core",cardio:"Cardio",warm:"Mobility",cool:"Mobility"};
+const CAT={squat:"Legs",hinge:"Legs",lunge:"Legs",glute:"Legs",calf:"Legs",hpush:"Push",vpush:"Push",tri:"Push",delt:"Push",hpull:"Pull",vpull:"Pull",bi:"Pull",rear:"Pull",core:"Core",cardio:"Cardio",warm:"Mobility",cool:"Mobility",knee:"Mobility"};
 const SPLITS={
 1:[["Full body","full"]],
 2:[["Full body A","full"],["Full body B","full"]],
@@ -482,6 +497,14 @@ VIZ.breath={vy:-16,pin:["hip",150,92],base:{},k:[{u:5,f:5,u2:-5,f2:-5},{u:160,f:
 VIZ.dog={...VIZ.pike,hold:true,k:[{}],cap:["Hold: hips high, heels reaching down"]};
 VIZ.cobra={pin:["hip",110,153],base:{t:90,u:270,f:270,h:270,s:270,fo:270},k:[{},{t:145,u:360,f:360}],cap:["Lie face down, hands by your chest","Lift your chest, hips stay down"]};
 VIZ.savasana={pin:LYING,base:{t:270,u:95,f:95,h:90,s:90,fo:180},hold:true,k:[{}],cap:["Hold: lie flat, breathe slowly"]};
+VIZ.kneesout={...VIZ.bwsquat,cap:["Feet shoulder-width, toes slightly out","Sit down, knees push out over the toes"]};
+VIZ.bandsquat={...VIZ.bwsquat,cap:["Band above the knees","Sit down, press the knees out into the band"]};
+VIZ.bandbridge={...VIZ.bridge,cap:["Band above knees, press knees out","Lift hips, keep pushing out"]};
+VIZ.clam={pin:LYING,base:{t:270,u:90,f:90,h:125,s:55,h2:125,s2:55},k:[{},{h2:165,s2:95}],cap:["Side-lying, knees bent, feet together","Lift the top knee, hips stay stacked"]};
+VIZ.wallsit={pin:PA,base:{t:180,h:90,s:0,u:90,f:90,u2:90,f2:90},hold:true,k:[{}],props:[{k:"wall",x:120}],cap:["Hold: thighs parallel, knees over toes"]};
+VIZ.balance={pin:PA,base:{u:90,f:90},hold:true,k:[{h2:60,s2:5}],cap:["Hold: stand tall, knee over toes"]};
+VIZ.stepdown={vy:-40,pin:["an",150,127],base:{},k:[{h2:0,s2:0},{t:150,h:75,s:-40,h2:20,s2:8}],props:[{k:"rect",x:128,y:132,w:80,h:28}],cap:["Stand tall on the box","Lower slowly, knee over toes"]};
+VIZ.butterfly={pin:["hip",110,140],base:{t:180,u:75,f:130,h:105,s:255,fo:180},hold:true,k:[{}],cap:["Hold: soles together, sit tall, knees fall out"]};
 
 /* ===== UI ===== */
 const $=s=>document.querySelector(s);
@@ -491,12 +514,12 @@ const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],WDF=["Sunday","Monday","Tue
 const GOALS={fatloss:"Lose fat",muscle:"Build muscle",strength:"Get stronger",endurance:"Build stamina",general:"General fitness"};
 const LEVELS={1:"Beginner",2:"Intermediate",3:"Advanced"};
 const INJ={knee:"Knee",shoulder:"Shoulder",back:"Lower back",wrist:"Wrist"};
-const blank=()=>({v:1,profile:null,plan:null,logs:[],weights:[],session:null,mob:{warm:[],cool:[]},updated:0});
+const blank=()=>({v:1,profile:null,plan:null,logs:[],weights:[],session:null,mob:{warm:[],cool:[],knee:[]},updated:0});
 let S=blank();
 try{const t=localStorage.getItem(KEY);if(t)S=Object.assign(blank(),JSON.parse(t));}catch(e){}
-function fixMob(){if(!S.mob||!S.mob.warm||!S.mob.cool)S.mob={warm:[],cool:[]};}
+function fixMob(){if(!S.mob||!S.mob.warm||!S.mob.cool)S.mob={warm:[],cool:[]};if(!S.mob.knee)S.mob.knee=[];}
 fixMob();
-const ui={tab:"today",form:null,libQ:"",libCat:"All",libMine:true,openDay:null,warm:false,cool:false,confirmRegen:false,confirmReset:false};
+const ui={tab:"today",form:null,libQ:"",libCat:"All",libMine:true,openDay:null,warm:false,cool:false,knee:false,confirmRegen:false,confirmReset:false};
 let dbDoc=null,saveT=null,timer=null,tick=null,actx=null;
 
 function save(){
@@ -586,8 +609,9 @@ function beep(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.creat
 function chips(group,opts,sel,multi){
   return '<div class="chips" data-group="'+group+'" data-multi="'+(multi?1:0)+'">'+opts.map(o=>'<button type="button" class="chip" data-act="chip" data-g="'+group+'" data-v="'+o[0]+'" aria-pressed="'+((multi?sel.indexOf(o[0])>=0:String(sel)===String(o[0]))?"true":"false")+'">'+esc(o[1])+"</button>").join("")+"</div>";
 }
-function defaults(){return{name:"",age:"",sex:"na",height:"",weight:"",goal:"general",level:1,days:[1,3,5],minutes:45,equipment:[],injuries:[],notes:""};}
+function defaults(){return{name:"",age:"",sex:"na",height:"",weight:"",goal:"general",level:1,days:[1,3,5],minutes:45,equipment:[],injuries:[],focus:[],notes:""};}
 function formHTML(p){
+  if(!p.focus)p.focus=[];
   return '<div class="card"><div class="grid2"><div class="field"><label for="f_name">Name</label><input class="in" id="f_name" autocomplete="given-name" value="'+esc(p.name)+'"></div><div class="field"><label for="f_age">Age</label><input class="in" id="f_age" inputmode="numeric" value="'+esc(p.age)+'"></div></div>'+
   '<div class="field"><span class="lbl">Sex (used only for the calorie estimate)</span>'+chips("sex",[["female","Female"],["male","Male"],["na","Prefer not to say"]],p.sex)+"</div>"+
   '<div class="grid2"><div class="field"><label for="f_h">Height (cm)</label><input class="in" id="f_h" inputmode="decimal" value="'+esc(p.height)+'"></div><div class="field"><label for="f_w">Weight (kg)</label><input class="in" id="f_w" inputmode="decimal" value="'+esc(p.weight)+'"></div></div></div>'+
@@ -597,6 +621,7 @@ function formHTML(p){
   '<div class="field"><span class="lbl">Time per session</span>'+chips("minutes",[[30,"30 min"],[45,"45 min"],[60,"60 min"],[75,"75 min"]],p.minutes)+"</div></div>"+
   '<div class="card"><div class="field"><span class="lbl">Equipment you have (bodyweight is always included)</span>'+chips("equipment",Object.keys(EQ_LABEL).map(k=>[k,EQ_LABEL[k]]),p.equipment,true)+"</div></div>"+
   '<div class="card"><div class="field"><span class="lbl">Anything to avoid? Exercises that load these areas are left out.</span>'+chips("injuries",Object.keys(INJ).map(k=>[k,INJ[k]]),p.injuries,true)+"</div>"+
+  '<div class="field"><span class="lbl">Extra daily routines</span>'+chips("focus",[["knees","Knee alignment (knock knees)"]],p.focus,true)+"</div>"+
   '<div class="field"><label for="f_notes">Other notes for yourself</label><textarea class="in" id="f_notes" style="min-height:70px;font:16px var(--body)">'+esc(p.notes)+"</textarea></div></div>";
 }
 function readForm(){const f=ui.form;f.name=$("#f_name").value.trim();f.age=+$("#f_age").value;f.height=+$("#f_h").value;f.weight=+$("#f_w").value;f.notes=$("#f_notes").value.trim();return f;}
@@ -620,13 +645,13 @@ function dayCard(day,di,mode){
   day.exs.map((it,i)=>{const e=BYID[it.id];return '<div class="ex"><span class="idx">'+(i+1)+'</span><div class="nm"><button class="link" data-act="info" data-id="'+e.id+'"><b>'+esc(e.name)+'</b></button><span class="muted small">'+esc(e.mus)+'</span></div><div style="text-align:right"><b>'+esc(rxText(it))+"</b>"+(mode==="plan"?'<br><button class="link small" data-act="swap" data-d="'+di+'" data-i="'+i+'">Swap</button>':"")+"</div></div>";}).join("")+"</div>";
 }
 function mobBlock(kind){
-  const r=dailyRoutine(S.profile),ids=r[kind],open=ui[kind],done=S.mob[kind].indexOf(todayStr())>=0;
-  const title=kind==="warm"?"Warm-up":"Cool-down",mins=kind==="warm"?"6 to 8 min":ids.length>7?"10 to 12 min":"7 to 9 min";
+  const ids=kind==="knee"?kneeRoutine(S.profile):dailyRoutine(S.profile)[kind],open=ui[kind],done=S.mob[kind].indexOf(todayStr())>=0;
+  const title=kind==="knee"?"Knee alignment":kind==="warm"?"Warm-up":"Cool-down",mins=kind==="knee"?"8 to 10 min":kind==="warm"?"6 to 8 min":ids.length>7?"10 to 12 min":"7 to 9 min";
   return '<div class="card"><button class="link row sb" style="width:100%" data-act="toggleMob" data-k="'+kind+'" aria-expanded="'+open+'"><b>'+title+", about "+mins+"</b><span>"+(open?"Hide":"Show")+"</span></button>"+
-  (open?ids.map(id=>'<div class="ex"><div class="nm"><button class="link" data-act="info" data-id="'+id+'"><b>'+esc(BYID[id].name)+'</b></button><span class="muted small">'+esc(BYID[id].mus)+'</span></div><span class="muted small" style="text-align:right">'+esc(BYID[id].dose)+"</span></div>").join("")+(kind==="warm"?'<p class="hint">Then do one light set of your first exercise before the working sets.</p>':'<p class="hint">Breathe slowly and never force a stretch into pain.</p>'):"")+
+  (open?ids.map(id=>'<div class="ex"><div class="nm"><button class="link" data-act="info" data-id="'+id+'"><b>'+esc(BYID[id].name)+'</b></button><span class="muted small">'+esc(BYID[id].mus)+'</span></div><span class="muted small" style="text-align:right">'+esc(BYID[id].dose)+"</span></div>").join("")+(kind==="knee"?'<p class="hint">Aim for 4 to 5 days a week. These train the hips and glutes to keep your knees tracking over your toes. If you have knee pain, check with a physiotherapist.</p>':kind==="warm"?'<p class="hint">Then do one light set of your first exercise before the working sets.</p>':'<p class="hint">Breathe slowly and never force a stretch into pain.</p>'):"")+
   '<button class="btn '+(done?"ghost":"")+' sm" style="align-self:flex-start" data-act="markMob" data-k="'+kind+'">'+(done?"Done today, tap to undo":"Mark "+title.toLowerCase()+" done")+"</button></div>";
 }
-const warmBlock=()=>mobBlock("warm"),coolBlock=()=>mobBlock("cool");
+const warmBlock=()=>mobBlock("warm"),coolBlock=()=>mobBlock("cool"),kneeBlock=()=>(S.profile.focus||[]).indexOf("knees")>=0?mobBlock("knee"):"";
 function vToday(){
   const p=S.profile,now=new Date(),h=now.getHours();
   const hello=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
@@ -635,11 +660,11 @@ function vToday(){
   const di=S.plan.days.findIndex(d=>d.weekday===now.getDay());
   const done=S.logs.some(l=>l.date===todayStr());
   if(di>=0){
-    o+=(done?'<div class="card"><span class="pill ok" style="align-self:flex-start">Done today</span><p>You already logged a workout today. Rest up, or train again if you want extra work.</p></div>':"")+dayCard(S.plan.days[di],di,"today")+warmBlock()+'<button class="btn" data-act="start" data-d="'+di+'">'+(done?"Train again":"Start workout")+"</button>"+coolBlock();
+    o+=(done?'<div class="card"><span class="pill ok" style="align-self:flex-start">Done today</span><p>You already logged a workout today. Rest up, or train again if you want extra work.</p></div>':"")+dayCard(S.plan.days[di],di,"today")+warmBlock()+'<button class="btn" data-act="start" data-d="'+di+'">'+(done?"Train again":"Start workout")+"</button>"+coolBlock()+kneeBlock();
   }else{
     const next=S.plan.days.map((d,i)=>({d,i,w:(d.weekday-now.getDay()+7)%7})).sort((a,b)=>a.w-b.w)[0];
     o+='<div class="card"><h2>Rest day</h2><p class="muted">Recovery is when you get stronger. Walk, stretch and sleep well.</p><p>Next workout: <b>'+esc(next.d.name)+"</b> on "+WDF[next.d.weekday]+".</p></div>"+
-    '<div class="card"><b>Want to train anyway?</b><div class="chips">'+S.plan.days.map((d,i)=>'<button class="chip" data-act="start" data-d="'+i+'">'+esc(d.name)+"</button>").join("")+"</div></div>"+warmBlock()+coolBlock();
+    '<div class="card"><b>Want to train anyway?</b><div class="chips">'+S.plan.days.map((d,i)=>'<button class="chip" data-act="start" data-d="'+i+'">'+esc(d.name)+"</button>").join("")+"</div></div>"+warmBlock()+coolBlock()+kneeBlock();
   }
   return o;
 }
@@ -689,7 +714,7 @@ function vProgress(){
   const last=ws.length?ws[ws.length-1].kg:S.profile.weight;
   return '<header><h1>Progress</h1></header><div class="card"><div class="grid3"><div class="stat"><span class="muted small">This week</span><b>'+thisWeek+"/"+S.plan.days.length+'</b></div><div class="stat"><span class="muted small">Total workouts</span><b>'+S.logs.length+'</b></div><div class="stat"><span class="muted small">Weight</span><b>'+esc(last)+' kg</b></div></div></div>'+
   '<div class="card"><h3>Body weight</h3>'+chart(ws)+'<div class="row"><input class="in" id="wIn" inputmode="decimal" placeholder="Today\'s weight in kg" aria-label="Today\'s weight in kg"><button class="btn" data-act="addWeight">Log</button></div></div>'+
-  '<div class="card"><h3>Daily mobility</h3><div class="grid2"><div class="stat"><span class="muted small">Warm-ups this week</span><b>'+S.mob.warm.filter(d=>d>=wk).length+'/7</b></div><div class="stat"><span class="muted small">Cool-downs this week</span><b>'+S.mob.cool.filter(d=>d>=wk).length+'/7</b></div></div></div>'+
+  '<div class="card"><h3>Daily mobility</h3><div class="grid2"><div class="stat"><span class="muted small">Warm-ups this week</span><b>'+S.mob.warm.filter(d=>d>=wk).length+'/7</b></div><div class="stat"><span class="muted small">Cool-downs this week</span><b>'+S.mob.cool.filter(d=>d>=wk).length+'/7</b></div>'+((S.profile.focus||[]).indexOf("knees")>=0?'<div class="stat"><span class="muted small">Knee routine this week</span><b>'+S.mob.knee.filter(d=>d>=wk).length+'/7</b></div>':"")+'</div></div>'+
   '<div class="card"><h3>Personal bests</h3>'+(pbl.length?pbl.map(id=>'<div class="ex"><div class="nm"><b>'+esc(BYID[id].name)+'</b><span class="muted small">'+fmtDate(pbs[id].date)+'</span></div><b>'+pbs[id].w+" kg × "+pbs[id].r+"</b></div>").join(""):'<p class="muted small">Log weighted sets in a workout and your best lifts appear here.</p>')+"</div>"+
   '<div class="card"><h3>Recent workouts</h3>'+(S.logs.length?S.logs.slice(-8).reverse().map(l=>{const sets=l.exs.reduce((a,x)=>a+x.sets.filter(s=>s.done).length,0);return '<div class="ex"><div class="nm"><b>'+esc(l.name)+'</b><span class="muted small">'+fmtDate(l.date)+(l.mins?" · "+l.mins+" min":"")+'</span></div><span class="muted small">'+sets+" sets</span></div>";}).join(""):'<p class="muted small">No workouts logged yet. Start one from the Today tab.</p>')+"</div>";
 }
