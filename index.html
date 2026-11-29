@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f4bff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Trainer">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Personal Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one-screen phone app, scrolling main area, bottom tab bar, rest timer docked above it. */
+:root{--bg:#eef1f5;--surface:#fff;--ink:#121b26;--muted:#566474;--line:#d9dfe7;--accent:#2f4bff;--accent-ink:#fff;--soft:#e6eaff;--ok:#16895a;--warn:#b45309;--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d131b;--surface:#151d28;--ink:#e8edf3;--muted:#9aa7b6;--line:#263243;--accent:#7f95ff;--accent-ink:#0d131b;--soft:#1d2740;--ok:#3ecf8e;--warn:#f0a03c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d131b;--surface:#151d28;--ink:#e8edf3;--muted:#9aa7b6;--line:#263243;--accent:#7f95ff;--accent-ink:#0d131b;--soft:#1d2740;--ok:#3ecf8e;--warn:#f0a03c;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);-webkit-text-size-adjust:100%;overflow:hidden}
+body.lock{overflow:hidden}
+#root{display:flex;flex-direction:column;height:100%}
+main{flex:1;min-height:0;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 16px) 16px 28px;-webkit-overflow-scrolling:touch}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:.01em;margin:0;text-wrap:balance;line-height:1.1}
+h1{font-size:34px}h2{font-size:26px}h3{font-size:20px}
+p{margin:0}
+.eyebrow{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.muted{color:var(--muted)}.small{font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;align-items:center}.row.sb{justify-content:space-between}.row.wrap-r{flex-wrap:wrap}
+.btn{appearance:none;border:0;background:var(--accent);color:var(--accent-ink);font:600 17px var(--body);padding:14px 18px;border-radius:12px;cursor:pointer;min-height:48px}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--line)}
+.btn.sm{font-size:15px;padding:8px 12px;min-height:40px}
+.btn.danger{background:transparent;color:var(--warn);border:1.5px solid var(--line)}
+.btn:focus-visible,.chip:focus-visible,.tab:focus-visible,.chk:focus-visible,.link:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.link{appearance:none;background:none;border:0;padding:0;font:inherit;color:var(--accent);cursor:pointer;text-align:left}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{appearance:none;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:500 15px var(--body);padding:9px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label,.lbl{font-size:14px;font-weight:600}
+.in{width:100%;font:500 17px var(--body);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.err{color:var(--warn);font-weight:600;font-size:15px}
+.ex{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.ex:first-child{border-top:0}
+.ex .idx{font:700 20px var(--display);color:var(--muted);width:22px;text-align:center}
+.ex .nm{flex:1;min-width:0}
+.ex .nm b{font-weight:600;display:block}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--accent);letter-spacing:.02em}
+.pill.ok{background:transparent;border:1px solid var(--ok);color:var(--ok)}
+.set{display:grid;grid-template-columns:28px 1fr 1fr 48px;gap:8px;align-items:center}
+.set.nw{grid-template-columns:28px 1fr 48px}
+.set .n{font:700 18px var(--display);color:var(--muted);text-align:center}
+.chk{appearance:none;width:48px;height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.chk[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.hint{font-size:14px;color:var(--muted);background:var(--soft);padding:8px 10px;border-radius:8px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tab{appearance:none;background:none;border:0;color:var(--muted);font:600 12px var(--body);padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-height:56px}
+.tab[aria-current="page"]{color:var(--accent)}
+.tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#timer{display:none;align-items:center;gap:10px;padding:10px 16px;background:var(--ink);color:var(--bg)}
+#timer.show{display:flex}
+#timer .t{font:700 28px var(--display);font-variant-numeric:tabular-nums;flex:1}
+#timer button{appearance:none;border:1px solid currentColor;background:transparent;color:inherit;font:600 14px var(--body);padding:8px 12px;border-radius:8px;cursor:pointer;min-height:40px}
+#sheet[hidden]{display:none}
+#sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.scrim{position:absolute;inset:0;background:rgba(5,10,18,.55)}
+.panel{position:relative;background:var(--surface);width:100%;max-width:560px;max-height:88%;overflow-y:auto;border-radius:18px 18px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 22px);display:flex;flex-direction:column;gap:14px}
+.panel ol,.panel ul{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+textarea.in{min-height:140px;font:13px/1.4 ui-monospace,Menlo,monospace}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:15px;z-index:20;max-width:90%;text-align:center}
+#toast[hidden]{display:none}
+.stat{display:flex;flex-direction:column}
+.stat b{font:700 30px var(--display);font-variant-numeric:tabular-nums}
+svg.chart{width:100%;height:auto;display:block}
+svg.chart .ln{stroke:var(--accent);fill:none;stroke-width:2.5}
+svg.chart .gr{stroke:var(--line);stroke-width:1}
+svg.chart .dt{fill:var(--accent)}
+svg.chart text{fill:var(--muted);font:12px var(--body)}
+@media (prefers-reduced-motion:no-preference){.btn,.chip,.chk{transition:background .12s,color .12s}}
+</style>
+</head>
+<body>
+<div id="root">
+<main id="main"><div class="wrap" id="app"></div></main>
+<div id="timer" role="timer" aria-live="off"><span class="small">Rest</span><span class="t" id="timerTxt">0:00</span><button data-act="tAdj" data-v="-15">−15s</button><button data-act="tAdj" data-v="15">+15s</button><button data-act="tSkip">Skip</button></div>
+<nav class="tabs" id="tabs" aria-label="Main"></nav>
+</div>
+<div id="sheet" hidden></div>
+<div id="toast" hidden role="status"></div>
+<script>
+/* ===== DATA ===== */
+const EQ_LABEL={dumbbell:"Dumbbells",barbell:"Barbell & rack",kettlebell:"Kettlebell",band:"Resistance band",pullup:"Pull-up bar",bench:"Bench or sturdy box",machine:"Gym machines / cables"};
+const LOAD_KEYS=["dumbbell","barbell","kettlebell","machine"];
+const X=(id,name,pat,mus,eq,lvl,steps,cues,mist,o)=>Object.assign({id,name,pat,mus,eq,lvl,type:"reps",avoid:[],steps:steps.split("|"),cues:cues.split("|"),mist:mist.split("|")},o||{});
+const LIB=[
+X("bwsquat","Bodyweight Squat","squat","Quads, glutes",[],1,"Stand with feet shoulder-width apart, toes turned out slightly.|Brace your core and reach your arms forward for balance.|Sit your hips back and down until thighs are about parallel to the floor.|Drive through the whole foot to stand tall.","Chest proud, knees track over toes|Weight stays mid-foot","Heels lifting off the floor|Knees caving inward"),
+X("goblet","Goblet Squat","squat","Quads, glutes, core",["dumbbell","kettlebell"],1,"Hold one dumbbell upright (or a kettlebell by the horns) against your chest.|Stand with feet a little wider than shoulders, toes slightly out.|Squat down between your knees, chest tall, elbows inside your knees.|Press through your feet to stand and squeeze your glutes at the top.","Elbows inside the knees at the bottom|Keep the weight glued to your chest","Chest folding forward|Rushing the way down"),
+X("bsquat","Barbell Back Squat","squat","Quads, glutes, back",["barbell"],3,"Set the bar at upper-chest height on a rack and step under it, resting it across your upper back (not your neck).|Unrack, step back, feet shoulder-width with toes slightly out.|Take a big breath, brace, and sit down and back until thighs are at least parallel.|Drive up through mid-foot, keeping the bar over your feet.","Big breath and brace before every rep|Knees follow the direction of the toes","Rounding the lower back at the bottom|Going heavy without safety pins or a spotter",{avoid:["back"]}),
+X("legpress","Leg Press","squat","Quads, glutes",["machine"],1,"Sit with your back flat on the pad, feet shoulder-width on the platform.|Release the safety handles and lower until knees are about 90 degrees.|Press through your whole foot until legs are almost straight.|Re-rack the weight before you get up.","Lower back stays on the pad|Control the way down","Locking the knees hard at the top|Hips curling off the seat"),
+X("revlunge","Reverse Lunge","lunge","Quads, glutes",[],1,"Stand tall with feet hip-width apart.|Step one foot back and lower until both knees are about 90 degrees.|Push through the front foot to return to standing.|Alternate legs each rep.","Step back far enough that the front shin stays near vertical|Keep your torso upright","Short steps that push the front knee forward|Back knee slamming into the floor",{avoid:["knee"]}),
+X("dblunge","Dumbbell Reverse Lunge","lunge","Quads, glutes",["dumbbell"],2,"Hold a dumbbell in each hand at your sides and stand tall.|Step one foot back and lower until both knees are about 90 degrees.|Push through the front foot to return to standing.|Alternate legs each rep.","Weights stay at your sides, shoulders relaxed|Front heel stays planted","Leaning forward over the front leg|Short steps",{avoid:["knee"]}),
+X("splitsq","Rear-Foot Elevated Split Squat","lunge","Quads, glutes",["bench"],2,"Stand about two feet in front of a bench and rest the top of one foot on it behind you. Hold dumbbells if you have them.|Lower straight down until the front thigh is about parallel to the floor.|Drive through the front heel to stand.|Finish all reps on one leg, then switch.","Torso slightly forward, front foot flat|Move straight up and down","Front foot too close to the bench|Pushing off the back foot",{avoid:["knee"]}),
+X("stepup","Step-Up","lunge","Quads, glutes",["bench"],1,"Stand facing a sturdy bench or box about knee height.|Place one whole foot on top.|Drive through that heel to stand fully upright, bringing the other knee up.|Lower slowly. Finish all reps on one leg, then switch.","Push through the heel on the bench|Control the lowering","Pushing off the floor foot|Leaning far forward",{avoid:["knee"]}),
+X("bridge","Glute Bridge","glute","Glutes, hamstrings",[],1,"Lie on your back with knees bent and feet flat, hip-width apart.|Press through your heels and lift your hips until shoulders, hips and knees form a straight line.|Squeeze your glutes hard for a second at the top.|Lower slowly.","Ribs down, do not arch your lower back|Squeeze at the top","Pushing up with the lower back|Feet too far from the hips"),
+X("hipthrust","Hip Thrust","glute","Glutes",["bench"],2,"Sit on the floor with your upper back against the side of a bench, knees bent, feet flat. Rest a dumbbell or bag on your hips if you have one.|Drive through your heels to lift your hips until your torso is parallel to the floor.|Pause and squeeze your glutes.|Lower under control.","Chin tucked, eyes forward|Shins vertical at the top","Overarching the lower back|Feet too far forward"),
+X("sglbridge","Single-Leg Glute Bridge","glute","Glutes, hamstrings",[],2,"Lie on your back with one foot flat and the other leg straight out.|Press through the planted heel to lift your hips level.|Squeeze at the top without letting your hips rotate.|Lower slowly. Finish all reps, then switch legs.","Keep hips level|Slow on the way down","Hips twisting to one side|Using momentum"),
+X("rdl","Dumbbell Romanian Deadlift","hinge","Hamstrings, glutes",["dumbbell"],1,"Stand holding dumbbells in front of your thighs, feet hip-width apart.|Soften your knees and push your hips straight back, sliding the weights down your legs.|Lower until you feel a strong hamstring stretch, usually just below the knee.|Squeeze your glutes to drive your hips forward and stand tall.","Hips back, like closing a car door|Flat back, weights close to your legs","Rounding the back|Turning it into a squat",{avoid:["back"]}),
+X("deadlift","Barbell Deadlift","hinge","Glutes, hamstrings, back",["barbell"],3,"Stand with the bar over mid-foot, feet hip-width apart.|Hinge down and grip the bar just outside your legs, chest up, back flat.|Brace hard, push the floor away, and stand up with the bar sliding up your legs.|Reverse by pushing hips back and lowering the bar under control.","Take the slack out of the bar before pulling|Bar stays against your legs","Jerking the bar off the floor|Rounding the lower back",{avoid:["back"]}),
+X("swing","Kettlebell Swing","hinge","Glutes, hamstrings, core",["kettlebell"],2,"Stand feet a little wider than shoulders with the kettlebell a foot in front of you.|Hinge, grip it with both hands, and hike it back between your legs.|Snap your hips forward so the bell floats to chest height. Your arms only guide it.|Let it fall back and hinge to absorb it for the next rep.","It is a hip snap, not a squat or an arm lift|Stand tall and squeeze glutes at the top","Lifting with the arms|Squatting the swing",{avoid:["back"]}),
+X("bwhinge","Bodyweight Good Morning","hinge","Hamstrings, glutes",[],1,"Stand with feet hip-width apart, hands behind your head or crossed on your chest.|Soften your knees and push your hips back with a flat back.|Lower until your torso is near parallel to the floor.|Drive your hips forward to stand upright.","Hips go back, not down|Long, flat spine","Rounding the back|Bending the knees too much"),
+X("calf","Calf Raise","calf","Calves",[],1,"Stand tall with feet hip-width apart. Hold a wall for balance. Use the edge of a step for more range if you have one.|Rise onto the balls of your feet as high as you can.|Pause for a second at the top.|Lower slowly.","Full range, slow lowering|Pause at the top","Bouncing|Rolling the ankles outward"),
+X("kneepush","Knee Push-Up","hpush","Chest, triceps, shoulders",[],1,"Start on hands and knees, hands slightly wider than shoulders, body straight from knees to head.|Lower your chest toward the floor with elbows about 45 degrees from your body.|Press back up to straight arms.","Straight line from knees to head|Elbows at 45 degrees","Sagging hips|Flaring the elbows wide",{avoid:["wrist"]}),
+X("incline","Incline Push-Up","hpush","Chest, triceps, shoulders",[],1,"Place hands on a sturdy bench, table or counter, slightly wider than shoulders.|Step your feet back until your body is one straight line.|Lower your chest to the surface.|Press away to straight arms.","Lower surface = harder push-up|Core and glutes tight","Sagging hips|Head dropping forward",{avoid:["wrist"]}),
+X("pushup","Push-Up","hpush","Chest, triceps, shoulders",[],2,"Start in a high plank, hands slightly wider than shoulders, body in one straight line.|Lower until your chest is a fist-width from the floor, elbows about 45 degrees from your body.|Press the floor away until your arms are straight.","Squeeze glutes and brace your core|Shoulder blades slide naturally","Sagging hips|Half reps",{avoid:["wrist"]}),
+X("floorpress","Dumbbell Floor Press","hpush","Chest, triceps",["dumbbell"],1,"Lie on your back with knees bent, a dumbbell in each hand over your chest.|Lower your elbows until the upper arms touch the floor.|Press the weights back up until your arms are straight.","Wrists stacked over elbows|Pause briefly when your elbows touch down","Bouncing the elbows off the floor|Flaring elbows to 90 degrees"),
+X("dbpress","Dumbbell Bench Press","hpush","Chest, triceps, shoulders",["dumbbell+bench"],2,"Lie on a bench with a dumbbell in each hand at chest level, feet flat on the floor.|Press the dumbbells up until your arms are straight over your chest.|Lower under control until your elbows are just below the bench level.","Shoulder blades pinched back and down|Wrists stacked over elbows","Elbows flared to 90 degrees|Bouncing the weights",{avoid:["shoulder"]}),
+X("bbbench","Barbell Bench Press","hpush","Chest, triceps, shoulders",["barbell+bench"],3,"Lie on the bench with eyes under the bar, feet flat, shoulder blades pinched together.|Unrack and lower the bar to your mid-chest, elbows about 45 degrees from your body.|Press the bar up and slightly back until your arms are straight.","Use a spotter or safety arms when going heavy|Feet planted, upper back tight","Bouncing the bar off the chest|Lifting your hips off the bench",{avoid:["shoulder"]}),
+X("bandpress","Band Chest Press","hpush","Chest, triceps",["band"],1,"Anchor a band behind you at chest height (or wrap it around your upper back). Hold the ends at chest level.|Step forward to add tension, staggered stance.|Press your hands forward until your arms are straight.|Return slowly.","Keep tension on the band the whole time|Ribs down, core braced","Letting the band snap back|Shrugging the shoulders"),
+X("machpress","Machine Chest Press","hpush","Chest, triceps",["machine"],1,"Adjust the seat so the handles line up with mid-chest.|Sit back with shoulder blades against the pad.|Press the handles forward until your arms are almost straight.|Return slowly without letting the weights touch down.","Shoulders down, away from your ears|Smooth, controlled reps","Seat set too high or low|Locking the elbows hard"),
+X("pike","Pike Push-Up","vpush","Shoulders, triceps",[],2,"Start in a downward-dog shape: hands on the floor, hips high, legs nearly straight.|Bend your elbows and lower the top of your head toward the floor between your hands.|Press back up until your arms are straight.","Hips stay high|Head travels between your hands","Walking the feet too close or too far|Pressing mostly with the legs",{avoid:["shoulder","wrist"]}),
+X("ohp","Dumbbell Overhead Press","vpush","Shoulders, triceps",["dumbbell"],2,"Stand with a dumbbell in each hand at shoulder height, palms facing forward.|Squeeze your glutes and brace your core.|Press the weights overhead until your arms are straight, biceps near your ears.|Lower under control to shoulder height.","Ribs down, do not lean back|Finish with arms straight over your ears","Arching the lower back|Pressing the weights forward"),
+X("machshoulder","Machine Shoulder Press","vpush","Shoulders, triceps",["machine"],1,"Set the seat so the handles start at shoulder height.|Sit with your back flat against the pad.|Press the handles up until your arms are almost straight.|Lower slowly to the start.","Back stays on the pad|Smooth lowering","Shrugging up toward your ears|Arching the back"),
+X("lateral","Lateral Raise","delt","Side shoulders",["dumbbell"],1,"Stand with light dumbbells at your sides, a slight bend in the elbows.|Raise your arms out to the sides until they reach shoulder height.|Pause, then lower slowly.","Lead with your elbows|Light weight, no swinging","Using momentum|Raising above shoulder height",{avoid:["shoulder"]}),
+X("bandlateral","Band Lateral Raise","delt","Side shoulders",["band"],1,"Stand on the middle of a band, holding an end in each hand.|Raise your arms out to the sides to shoulder height.|Lower slowly, keeping tension on the band.","Lead with your elbows|Do not shrug","Using momentum|Raising above shoulder height",{avoid:["shoulder"]}),
+X("dbrow","One-Arm Dumbbell Row","hpull","Upper back, lats, biceps",["dumbbell"],1,"Place one hand and the same-side knee on a bench or sturdy chair, back flat. Hold a dumbbell in the other hand.|Pull the dumbbell toward your hip, leading with your elbow.|Squeeze your shoulder blade back, then lower fully.|Finish all reps, then switch sides.","Elbow brushes your side|Back stays flat, no twisting","Twisting the torso|Shrugging the weight up"),
+X("bbrow","Barbell Row","hpull","Upper back, lats, biceps",["barbell"],3,"Stand with feet hip-width, hinge forward until your torso is about 45 degrees, bar hanging at arm's length.|Brace your core and keep your back flat.|Pull the bar to your lower ribs, elbows close to your body.|Lower under control.","Flat back the whole set|Pull with your elbows, not your hands","Standing up with each pull|Rounding the back",{avoid:["back"]}),
+X("bandrow","Band Row","hpull","Upper back, biceps",["band"],1,"Sit on the floor with legs straight and loop a band around your feet, holding the ends.|Sit tall, then pull your hands to your ribs, squeezing your shoulder blades.|Return slowly with straight arms.","Chest tall, shoulders down|Pause and squeeze at the end","Leaning back to pull|Shrugging"),
+X("cablerow","Seated Cable Row","hpull","Upper back, lats, biceps",["machine"],1,"Sit with feet braced, knees slightly bent, and grip the handle.|Sit tall with a flat back.|Pull the handle to your lower ribs, squeezing your shoulder blades together.|Return slowly until your arms are straight.","Chest tall, no rocking|Squeeze at the end of each rep","Rocking back and forth|Rounding the shoulders forward"),
+X("superman","Superman","hpull","Lower back, glutes, rear shoulders",[],1,"Lie face down with arms extended in front of you.|Lift your arms, chest and legs a few centimetres off the floor.|Hold for one to two seconds, squeezing your back and glutes.|Lower slowly.","Look at the floor, neck long|Squeeze, do not jerk","Lifting the head too high|Rushing the reps"),
+X("pullup","Pull-Up","vpull","Lats, upper back, biceps",["pullup"],3,"Hang from the bar with an overhand grip slightly wider than your shoulders.|Pull your shoulder blades down, then pull your chest toward the bar.|Pause with your chin over the bar.|Lower slowly until your arms are fully straight.","Start each rep by pulling the shoulders down|Control the lowering","Kipping or swinging|Half range reps",{avoid:["shoulder"],rep:[3,8]}),
+X("chinup","Chin-Up","vpull","Lats, biceps",["pullup"],3,"Hang from the bar with an underhand grip, hands shoulder-width.|Pull your chest toward the bar, elbows driving down.|Pause with your chin over the bar.|Lower slowly to straight arms.","Chest to bar, not just chin","Swinging|Stopping short at the bottom",{rep:[3,8]}),
+X("negpull","Slow Negative Pull-Up","vpull","Lats, upper back, biceps",["pullup"],2,"Step or jump up so your chin is above the bar.|Lower yourself as slowly as you can, aiming for 3 to 5 seconds.|At the bottom, step back up and repeat.","Slower is better|Keep shoulders down","Dropping quickly|Skipping the full hang",{rep:[3,6]}),
+X("bandpulldown","Band Lat Pulldown","vpull","Lats, biceps",["band"],1,"Anchor a band high (over a door or pull-up bar). Kneel facing it and hold the ends with arms straight up.|Pull your elbows down toward your ribs.|Return slowly with straight arms.","Elbows go to your pockets|Chest stays tall","Leaning back to pull|Shrugging"),
+X("latpull","Lat Pulldown","vpull","Lats, biceps",["machine"],1,"Sit with thighs under the pad, grip the bar slightly wider than shoulders.|Lean back slightly and pull the bar to your upper chest.|Control the bar back up until your arms are straight.","Pull your elbows down and back|Do not swing","Pulling the bar behind your neck|Using body momentum"),
+X("facepull","Face Pull","rear","Rear shoulders, upper back",["band","machine"],1,"Set a band or cable at face height and hold the ends with both hands.|Pull toward your face, elbows high and wide.|Squeeze your shoulder blades together, then return slowly.","Elbows stay high|Pull the hands apart at the end","Pulling too heavy|Leaning back"),
+X("curl","Dumbbell Curl","bi","Biceps",["dumbbell"],1,"Stand with a dumbbell in each hand, palms forward, elbows at your sides.|Curl the weights up toward your shoulders.|Squeeze, then lower slowly.","Elbows pinned to your sides|Slow lowering","Swinging the body|Elbows drifting forward"),
+X("hammer","Hammer Curl","bi","Biceps, forearms",["dumbbell"],1,"Stand with dumbbells at your sides, palms facing each other.|Curl both up toward your shoulders keeping the palms facing in.|Lower slowly.","Elbows pinned to your sides|Wrists straight","Swinging the body|Rushing the lowering"),
+X("bandcurl","Band Curl","bi","Biceps",["band"],1,"Stand on the middle of a band and hold an end in each hand, palms forward.|Curl your hands up toward your shoulders.|Lower slowly, keeping tension.","Elbows pinned to your sides|Slow lowering","Swinging the body|Letting the band snap down"),
+X("tricext","Overhead Triceps Extension","tri","Triceps",["dumbbell"],1,"Hold one dumbbell with both hands overhead, arms straight.|Bend your elbows to lower the weight behind your head.|Straighten your arms to press back up.","Elbows point forward, not out|Ribs down","Flaring the elbows|Arching the back",{avoid:["shoulder"]}),
+X("benchdip","Bench Dip","tri","Triceps, chest",["bench"],1,"Sit on the edge of a bench, hands beside your hips, legs out in front.|Slide your hips off the bench and lower by bending your elbows to about 90 degrees.|Press back up until your arms are straight.","Keep your hips close to the bench|Shoulders down","Letting the shoulders roll forward|Dropping too deep",{avoid:["shoulder","wrist"]}),
+X("pushdown","Triceps Pushdown","tri","Triceps",["machine","band"],1,"Set a cable (or band anchored high) and hold the handle at chest height, elbows at your sides.|Press down until your arms are straight.|Return slowly until your forearms are about parallel to the floor.","Elbows stay pinned to your sides|Squeeze at the bottom","Leaning over the weight|Elbows drifting forward"),
+X("closepush","Close-Grip Push-Up","tri","Triceps, chest",[],2,"Start in a high plank with hands under your shoulders, elbows brushing your sides on the way down.|Lower your chest toward the floor.|Press back up to straight arms. Drop to your knees if needed.","Elbows brush your ribs|Body in one straight line","Sagging hips|Elbows flaring",{avoid:["wrist"]}),
+X("plank","Plank","core","Core, shoulders",[],1,"Rest on your forearms with elbows under your shoulders.|Extend your legs behind you, body in a straight line from head to heels.|Squeeze your glutes and brace your abs.|Hold, breathing steadily.","Think about pulling elbows toward your toes|Neutral neck","Hips sagging or piking up|Holding your breath",{type:"time",sec:30}),
+X("sideplank","Side Plank","core","Obliques, glutes",[],2,"Lie on your side with your elbow under your shoulder and legs stacked.|Lift your hips so your body is a straight line.|Hold, then switch sides.","Hips high, body in one line|Top shoulder stacked over the bottom","Hips dropping|Rolling forward or back",{type:"time",sec:20}),
+X("deadbug","Dead Bug","core","Deep core",[],1,"Lie on your back with arms straight up and knees bent over your hips.|Flatten your lower back into the floor.|Slowly lower the opposite arm and leg toward the floor.|Return and switch sides.","Lower back stays flat|Move slowly","Arching the back|Rushing"),
+X("birddog","Bird Dog","core","Core, glutes, lower back",[],1,"Start on hands and knees, hands under shoulders, knees under hips.|Extend the opposite arm and leg until they are level with your body.|Pause, then return and switch sides.","Hips stay square to the floor|Reach long, do not lift high","Rotating the hips|Arching the lower back"),
+X("mtnclimb","Mountain Climber","core","Core, shoulders, legs",[],2,"Start in a high plank with shoulders over your hands.|Drive one knee toward your chest, then switch legs quickly.|Keep your hips low and steady.","Hips level, shoulders over hands|Steady breathing","Bouncing the hips up|Letting the shoulders drift back",{type:"time",sec:30,avoid:["wrist"]}),
+X("legraise","Lying Leg Raise","core","Lower abs",[],2,"Lie on your back, hands under your hips, legs straight.|Raise your legs to vertical.|Lower slowly without letting your back arch off the floor.","Press your lower back into the floor|Slow lowering","Arching the back|Swinging the legs",{avoid:["back"]}),
+X("hangknee","Hanging Knee Raise","core","Abs, hip flexors",["pullup"],2,"Hang from the bar with a firm grip, shoulders pulled down.|Bring your knees up toward your chest, curling your pelvis.|Lower slowly without swinging.","Curl the pelvis, do not just lift the knees|No swinging","Swinging|Letting shoulders shrug up",{avoid:["shoulder"],rep:[8,15]}),
+X("russian","Russian Twist","core","Obliques",[],2,"Sit with knees bent and lean back slightly, chest tall. Hold a dumbbell or just clasp your hands.|Rotate your torso to one side, then the other.|Keep your feet on the floor to make it easier.","Rotate from your ribs, not just the arms|Tall chest","Rounding the back|Rushing the reps",{avoid:["back"]}),
+X("pallof","Pallof Press","core","Core, obliques",["band"],1,"Anchor a band at chest height and stand side-on to it, holding it at your chest.|Press your hands straight out, resisting the pull to rotate.|Hold a second, then return.","Do not let the band twist you|Tall posture","Letting your torso rotate|Standing too close to the anchor"),
+X("brisk","Brisk Walk or Jog","cardio","Heart and lungs",[],1,"Pick a pace where you can talk in short sentences.|Keep your shoulders relaxed and arms swinging naturally.|Stay steady for the time shown.","Breathe easy|Land softly","Starting too fast|Holding your breath",{type:"cardio",mins:10}),
+X("jacks","Jumping Jacks","cardio","Heart and lungs",[],1,"Stand with feet together, arms at your sides.|Jump your feet wide as your arms swing overhead.|Jump back to the start. Work 40 seconds, rest 20 seconds, and repeat for the time shown.","Land softly on the balls of your feet|Keep a steady rhythm","Landing heavily|Holding your breath",{type:"cardio",mins:6,avoid:["knee"]}),
+X("highknees","High Knees","cardio","Heart and lungs, hip flexors",[],1,"Stand tall and run on the spot.|Drive your knees up toward hip height.|Pump your arms. Work 40 seconds, rest 20 seconds, and repeat for the time shown.","Stay on the balls of your feet|Tall chest","Leaning back|Landing heavily",{type:"cardio",mins:6,avoid:["knee"]}),
+X("shadow","Shadow Boxing","cardio","Heart and lungs, shoulders",[],1,"Stand with feet shoulder-width, one foot slightly back, hands up by your chin.|Throw jabs, crosses and hooks at the air, rotating your hips.|Keep bouncing lightly on your feet. Work 3 minutes, rest 1 minute, and repeat for the time shown.","Rotate from the hips|Hands return to your chin","Locking the elbows on punches|Planting both feet",{type:"cardio",mins:9}),
+X("catcow","Cat-Cow","warm","Spine",[],1,"Start on hands and knees.|Arch your back and look up, then round it and tuck your chin.|Move slowly with your breath.","Slow and smooth","Rushing",{dose:"8 slow reps"}),
+X("wgs","World's Greatest Stretch","warm","Hips, hamstrings, upper back",[],1,"Step into a deep lunge and place both hands inside your front foot.|Rotate your torso and reach the inside arm to the ceiling.|Return the hand to the floor, then switch sides.","Back leg straight|Look up at your raised hand","Rushing|Letting the front knee collapse in",{dose:"4 per side"}),
+X("armcirc","Arm Circles","warm","Shoulders",[],1,"Stand tall with arms out to the sides.|Make small circles, growing gradually larger.|Reverse direction halfway.","Shoulders relaxed","Shrugging",{dose:"10 each way"}),
+X("hipcirc","Hip Circles","warm","Hips",[],1,"Stand on one leg, holding a wall if needed.|Lift the other knee and draw big circles with it.|Switch direction, then legs.","Stay tall","Leaning sideways",{dose:"8 each way, each leg"}),
+X("hamstr","Hamstring Stretch","cool","Hamstrings",[],1,"Sit on the floor with one leg straight and the other knee bent.|Hinge forward from your hips with a flat back until you feel a stretch behind the thigh.|Hold, then switch legs.","Hinge, do not round","Bouncing",{dose:"30 s each leg"}),
+X("quadstr","Standing Quad Stretch","cool","Quads",[],1,"Stand holding a wall, bend one knee and hold your ankle behind you.|Keep your knees together and tuck your hips under.|Hold, then switch legs.","Knees together, hips tucked","Arching the lower back",{dose:"30 s each leg"}),
+X("child","Child's Pose","cool","Back, hips, shoulders",[],1,"Kneel and sit your hips back toward your heels.|Reach your arms forward along the floor.|Breathe slowly into your back.","Relax your shoulders","Forcing the stretch",{dose:"45 s"}),
+X("chestdoor","Doorway Chest Stretch","cool","Chest, front shoulders",[],1,"Stand in a doorway with your forearm on the frame, elbow at shoulder height.|Step through gently until you feel a stretch across your chest.|Hold, then switch arms.","Gentle, never painful","Pushing into pain",{dose:"30 s each arm"})
+];
+const BYID={};LIB.forEach(e=>BYID[e.id]=e);
+const WARM=["catcow","wgs","armcirc","hipcirc"],COOL=["hamstr","quadstr","child","chestdoor"];
+const CAT={squat:"Legs",hinge:"Legs",lunge:"Legs",glute:"Legs",calf:"Legs",hpush:"Push",vpush:"Push",tri:"Push",delt:"Push",hpull:"Pull",vpull:"Pull",bi:"Pull",rear:"Pull",core:"Core",cardio:"Cardio",warm:"Mobility",cool:"Mobility"};
+const SPLITS={
+1:[["Full body","full"]],
+2:[["Full body A","full"],["Full body B","full"]],
+3:[["Full body A","full"],["Full body B","full"],["Full body C","full"]],
+4:[["Upper A","upper"],["Lower A","lower"],["Upper B","upper"],["Lower B","lower"]],
+5:[["Push","push"],["Pull","pull"],["Legs","legs"],["Upper","upper"],["Lower","lower"]],
+6:[["Push A","push"],["Pull A","pull"],["Legs A","legs"],["Push B","push"],["Pull B","pull"],["Legs B","legs"]]};
+const SLOTS={
+full:["squat","hpush","hpull","hinge","vpush|lunge","core"],
+upper:["hpush","hpull","vpush","vpull","arms","core"],
+lower:["squat","hinge","lunge","glute","calf","core"],
+push:["hpush","vpush","hpush","delt|vpush","tri","core"],
+pull:["vpull|hpull","hpull","vpull|hpull","rear|hpull","bi","core"],
+legs:["squat","hinge","lunge","glute","calf","core"]};
+const WDORDER=[1,2,3,4,5,6,0];
+
+/* ===== LOGIC ===== */
+function hasWeight(e){return e.eq.some(t=>t.split("+").some(k=>LOAD_KEYS.indexOf(k)>=0));}
+function haveEq(e,have){return e.eq.length===0||e.eq.some(t=>t.split("+").every(k=>have.has(k)));}
+function candidates(pat,p,exclude){
+  const have=new Set(p.equipment||[]),inj=p.injuries||[],lvl=p.level||1,ex=exclude||new Set();
+  const base=LIB.filter(e=>e.pat===pat&&!ex.has(e.id)&&haveEq(e,have)&&!e.avoid.some(a=>inj.indexOf(a)>=0));
+  let c=base.filter(e=>e.lvl<=lvl);
+  if(!c.length)c=base.filter(e=>e.lvl<=lvl+1);
+  return c.sort((a,b)=>b.lvl-a.lvl||LIB.indexOf(a)-LIB.indexOf(b));
+}
+function pick(spec,used,variant,p){
+  let alts=spec.split("|");
+  if(spec==="arms")alts=variant%2?["tri","bi"]:["bi","tri"];
+  for(const pat of alts){
+    const c=candidates(pat,p,used).slice(0,3);
+    if(c.length)return c[variant%c.length];
+  }
+  return null;
+}
+function mk(e,p,main){
+  const g=p.goal||"general",lvl=p.level||1;
+  if(e.type==="cardio"){const m=g==="fatloss"?e.mins+4:g==="endurance"?e.mins+6:e.mins;return{id:e.id,unit:"min",sets:1,target:m,rest:0};}
+  if(e.type==="time"){return{id:e.id,unit:"sec",sets:lvl===1?2:3,target:e.sec+(lvl-1)*10,rest:30};}
+  const bw=!hasWeight(e);let r;
+  if(e.rep)r=e.rep;
+  else if(bw)r={muscle:[10,20],strength:[8,15],fatloss:[12,20],endurance:[15,25],general:[10,15]}[g];
+  else r=main?{muscle:[8,12],strength:[4,6],fatloss:[10,15],endurance:[15,20],general:[8,12]}[g]:{muscle:[10,15],strength:[8,10],fatloss:[10,15],endurance:[15,20],general:[10,15]}[g];
+  let sets=main?((lvl===3||(g==="strength"&&lvl>=2))?4:3):(lvl===1?2:3);
+  if(g==="fatloss"||g==="endurance")sets=lvl===1&&!main?2:3;
+  const rest=main?{strength:150,muscle:90,general:75,fatloss:45,endurance:30}[g]:{strength:90,muscle:60,general:60,fatloss:40,endurance:30}[g];
+  return{id:e.id,unit:"reps",sets,lo:r[0],hi:r[1],rest};
+}
+function buildDay(name,type,p,variant){
+  const mins=p.minutes||45,maxEx=mins<=30?4:mins<=45?5:mins<=60?6:7;
+  let slots=SLOTS[type].slice();
+  if(slots.length>maxEx){const core=slots.pop();slots=slots.slice(0,maxEx-1);slots.push(core);}
+  const used=new Set(),exs=[];
+  slots.forEach((s,i)=>{const e=pick(s,used,variant,p);if(e){used.add(e.id);exs.push(mk(e,p,i<2));}});
+  if(p.goal==="fatloss"||p.goal==="endurance"){const c=pick("cardio",used,variant,p);if(c)exs.push(mk(c,p,false));}
+  return{name,type,exs};
+}
+function generatePlan(p){
+  const wd=WDORDER.filter(d=>(p.days||[]).indexOf(d)>=0);
+  const n=Math.min(6,Math.max(1,wd.length)),split=SPLITS[n],seen={};
+  return{created:Date.now(),days:split.map((s,i)=>{
+    seen[s[1]]=seen[s[1]]==null?0:seen[s[1]]+1;
+    const d=buildDay(s[0],s[1],p,seen[s[1]]);d.weekday=wd[i];return d;})};
+}
+function swapExercise(plan,di,ei,p){
+  const day=plan.days[di],it=day.exs[ei],cur=BYID[it.id];
+  const ids=new Set(day.exs.map(x=>x.id));
+  const c=candidates(cur.pat,p,ids);
+  if(!c.length)return false;
+  const e=c[(it.swaps||0)%c.length];
+  const n=mk(e,p,ei<2);n.swaps=(it.swaps||0)+1;day.exs[ei]=n;return true;
+}
+function rxText(it){
+  if(it.unit==="min")return it.target+" min";
+  if(it.unit==="sec")return it.sets+" × "+it.target+" s";
+  return it.sets+" × "+it.lo+"–"+it.hi;
+}
+function estMinutes(day){
+  let s=10*60;
+  day.exs.forEach(it=>{s+=it.unit==="min"?it.target*60:it.sets*((it.unit==="sec"?it.target:40)+it.rest);});
+  return Math.round(s/60/5)*5;
+}
+function lastPerf(logs,id){
+  for(let i=logs.length-1;i>=0;i--){
+    const x=logs[i].exs.find(e=>e.id===id);
+    if(x&&x.sets.some(s=>s.done))return x;
+  }
+  return null;
+}
+function suggest(logs,it){
+  const e=BYID[it.id],last=lastPerf(logs,it.id);
+  if(!last)return null;
+  const done=last.sets.filter(s=>s.done);
+  const reps=done.map(s=>+s.r||0),ws=done.map(s=>+s.w||0),w=Math.max.apply(null,ws.concat([0]));
+  if(it.unit!=="reps")return{w:0,text:"Last time: "+reps.join(", ")+" "+it.unit};
+  const top=done.length>=it.sets&&reps.every(r=>r>=it.hi);
+  const inc=["squat","hinge","glute","lunge","calf"].indexOf(e.pat)>=0?5:2.5;
+  const lastTxt=reps.join(", ")+" reps"+(w>0?" at "+w+" kg":"");
+  if(hasWeight(e)&&w>0)return top?{w:w+inc,text:"Last time: "+lastTxt+". You hit the top of the range, so try "+(w+inc)+" kg."}:{w:w,text:"Last time: "+lastTxt+". Stay at "+w+" kg until every set reaches "+it.hi+" reps."};
+  return top?{w:0,text:"Last time: "+lastTxt+". Make it harder with a slower lowering or a harder variation."}:{w:0,text:"Last time: "+lastTxt+"."};
+}
+function targets(p){
+  if(!(p.age&&p.height&&p.weight))return null;
+  let bmr=10*p.weight+6.25*p.height-5*p.age+(p.sex==="male"?5:p.sex==="female"?-161:-78);
+  const act=1.2+0.075*Math.min(6,(p.days||[]).length);
+  const adj={fatloss:-400,muscle:250}[p.goal]||0;
+  const kcal=Math.round((bmr*act+adj)/50)*50;
+  const per={muscle:1.8,strength:1.8,fatloss:2.0}[p.goal]||1.6;
+  return{kcal,protein:Math.round(p.weight*per/5)*5,water:Math.round(p.weight*0.035*10)/10};
+}
+
+/* ===== UI ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="pt_state_v1";
+const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],WDF=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const GOALS={fatloss:"Lose fat",muscle:"Build muscle",strength:"Get stronger",endurance:"Build stamina",general:"General fitness"};
+const LEVELS={1:"Beginner",2:"Intermediate",3:"Advanced"};
+const INJ={knee:"Knee",shoulder:"Shoulder",back:"Lower back",wrist:"Wrist"};
+const blank=()=>({v:1,profile:null,plan:null,logs:[],weights:[],session:null,updated:0});
+let S=blank();
+try{const t=localStorage.getItem(KEY);if(t)S=Object.assign(blank(),JSON.parse(t));}catch(e){}
+const ui={tab:"today",form:null,libQ:"",libCat:"All",libMine:true,openDay:null,warm:false,confirmRegen:false,confirmReset:false};
+let dbDoc=null,saveT=null,timer=null,tick=null,actx=null;
+
+function save(){
+  S.updated=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+  if(dbDoc){clearTimeout(saveT);saveT=setTimeout(()=>{try{const r=dbDoc.set({json:JSON.stringify(S),updated:S.updated});if(r&&r.catch)r.catch(()=>{});}catch(e){}},800);}
+}
+async function initDb(){
+  try{
+    if(!window.claude||!window.claude.use)return;
+    const u=await window.claude.use("user"),db=await window.claude.use("db");
+    if(!u||!db)return;
+    const id=await u.id(),doc=db.collection("data/users/"+id).doc("trainer");
+    let remote=null;
+    try{const snap=await doc.get();const d=snap&&(typeof snap.data==="function"?snap.data():snap);if(d&&d.json)remote=JSON.parse(d.json);}catch(e){}
+    dbDoc=doc;
+    if(remote&&(remote.updated||0)>(S.updated||0)){S=Object.assign(blank(),remote);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}render();}
+    else if(S.profile)save();
+  }catch(e){}
+}
+function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true;},2400);}
+const todayStr=()=>new Date().toLocaleDateString("en-CA");
+function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toLocaleDateString("en-CA");}
+function fmtDate(s){const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-IN",{day:"numeric",month:"short"});}
+
+/* sheet */
+function openSheet(html){const s=$("#sheet");s.innerHTML='<div class="scrim" data-act="closeSheet"></div><div class="panel" role="dialog" aria-modal="true">'+html+"</div>";s.hidden=false;document.body.classList.add("lock");}
+function closeSheet(){$("#sheet").hidden=true;document.body.classList.remove("lock");}
+function exSheet(id){
+  const e=BYID[id];if(!e)return;
+  const eq=e.eq.length?e.eq.map(t=>t.split("+").map(k=>EQ_LABEL[k]).join(" + ")).join(" or "):"No equipment";
+  openSheet('<div class="row sb"><h2>'+esc(e.name)+'</h2><button class="btn ghost sm" data-act="closeSheet">Close</button></div>'+
+  '<p class="muted small">'+esc(e.mus)+" · "+esc(eq)+(e.dose?" · "+esc(e.dose):"")+"</p>"+
+  "<div><h3>How to do it</h3><ol>"+e.steps.map(s=>"<li>"+esc(s)+"</li>").join("")+"</ol></div>"+
+  "<div><h3>Cues</h3><ul>"+e.cues.map(s=>"<li>"+esc(s)+"</li>").join("")+"</ul></div>"+
+  "<div><h3>Common mistakes</h3><ul>"+e.mist.map(s=>"<li>"+esc(s)+"</li>").join("")+"</ul></div>"+
+  '<a class="btn ghost" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent(e.name+" proper form")+'">Watch a demo video</a>');
+}
+
+/* timer */
+function startTimer(sec){
+  if(!sec)return;
+  try{if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(C)actx=new C();}if(actx&&actx.state==="suspended")actx.resume();}catch(e){}
+  timer={end:Date.now()+sec*1000};$("#timer").classList.add("show");clearInterval(tick);tick=setInterval(tickTimer,250);tickTimer();
+}
+function tickTimer(){
+  if(!timer)return;const left=Math.ceil((timer.end-Date.now())/1000);
+  if(left<=0){stopTimer();toast("Rest over. Next set.");try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}beep();return;}
+  $("#timerTxt").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+}
+function stopTimer(){timer=null;clearInterval(tick);$("#timer").classList.remove("show");}
+function beep(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=880;g.gain.value=.08;o.start();o.stop(actx.currentTime+.25);}catch(e){}}
+
+/* chips + form */
+function chips(group,opts,sel,multi){
+  return '<div class="chips" data-group="'+group+'" data-multi="'+(multi?1:0)+'">'+opts.map(o=>'<button type="button" class="chip" data-act="chip" data-g="'+group+'" data-v="'+o[0]+'" aria-pressed="'+((multi?sel.indexOf(o[0])>=0:String(sel)===String(o[0]))?"true":"false")+'">'+esc(o[1])+"</button>").join("")+"</div>";
+}
+function defaults(){return{name:"",age:"",sex:"na",height:"",weight:"",goal:"general",level:1,days:[1,3,5],minutes:45,equipment:[],injuries:[],notes:""};}
+function formHTML(p){
+  return '<div class="card"><div class="grid2"><div class="field"><label for="f_name">Name</label><input class="in" id="f_name" autocomplete="given-name" value="'+esc(p.name)+'"></div><div class="field"><label for="f_age">Age</label><input class="in" id="f_age" inputmode="numeric" value="'+esc(p.age)+'"></div></div>'+
+  '<div class="field"><span class="lbl">Sex (used only for the calorie estimate)</span>'+chips("sex",[["female","Female"],["male","Male"],["na","Prefer not to say"]],p.sex)+"</div>"+
+  '<div class="grid2"><div class="field"><label for="f_h">Height (cm)</label><input class="in" id="f_h" inputmode="decimal" value="'+esc(p.height)+'"></div><div class="field"><label for="f_w">Weight (kg)</label><input class="in" id="f_w" inputmode="decimal" value="'+esc(p.weight)+'"></div></div></div>'+
+  '<div class="card"><div class="field"><span class="lbl">Main goal</span>'+chips("goal",Object.keys(GOALS).map(k=>[k,GOALS[k]]),p.goal)+"</div>"+
+  '<div class="field"><span class="lbl">Experience</span>'+chips("level",[[1,"Beginner"],[2,"Intermediate"],[3,"Advanced"]],p.level)+"</div></div>"+
+  '<div class="card"><div class="field"><span class="lbl">Training days (pick 1 to 6)</span>'+chips("days",WDORDER.map(d=>[d,WD[d]]),p.days,true)+"</div>"+
+  '<div class="field"><span class="lbl">Time per session</span>'+chips("minutes",[[30,"30 min"],[45,"45 min"],[60,"60 min"],[75,"75 min"]],p.minutes)+"</div></div>"+
+  '<div class="card"><div class="field"><span class="lbl">Equipment you have (bodyweight is always included)</span>'+chips("equipment",Object.keys(EQ_LABEL).map(k=>[k,EQ_LABEL[k]]),p.equipment,true)+"</div></div>"+
+  '<div class="card"><div class="field"><span class="lbl">Anything to avoid? Exercises that load these areas are left out.</span>'+chips("injuries",Object.keys(INJ).map(k=>[k,INJ[k]]),p.injuries,true)+"</div>"+
+  '<div class="field"><label for="f_notes">Other notes for yourself</label><textarea class="in" id="f_notes" style="min-height:70px;font:16px var(--body)">'+esc(p.notes)+"</textarea></div></div>";
+}
+function readForm(){const f=ui.form;f.name=$("#f_name").value.trim();f.age=+$("#f_age").value;f.height=+$("#f_h").value;f.weight=+$("#f_w").value;f.notes=$("#f_notes").value.trim();return f;}
+function validate(f){
+  if(!(f.age>=14&&f.age<=90))return "Enter an age between 14 and 90.";
+  if(!(f.height>=120&&f.height<=230))return "Enter your height in cm, for example 165.";
+  if(!(f.weight>=30&&f.weight<=250))return "Enter your weight in kg, for example 62.";
+  if(!f.days.length)return "Pick at least one training day.";
+  return "";
+}
+const DISCLAIMER="General fitness guidance, not medical advice. Stop if you feel sharp pain or dizziness. If you have a health condition or injury, check with a doctor before you start.";
+
+/* views */
+function vOnboard(){
+  return '<header><p class="eyebrow">Step 1 of 1</p><h1>Set up your plan</h1><p class="muted" style="margin-top:6px">Answer a few questions and the app builds a weekly routine around your goal, schedule and equipment. Your details stay on this device.</p></header>'+formHTML(ui.form)+
+  '<p class="err" id="ferr" role="alert"></p><button class="btn" data-act="saveProfile" data-rebuild="1">Build my plan</button><p class="muted small">'+DISCLAIMER+"</p>";
+}
+function dayCard(day,di,mode){
+  const mins=estMinutes(day);
+  return '<div class="card"><div class="row sb"><div><h2>'+esc(day.name)+'</h2><p class="muted small">'+(day.weekday!=null?WDF[day.weekday]+" · ":"")+"about "+mins+" min · "+day.exs.length+" exercises</p></div></div>"+
+  day.exs.map((it,i)=>{const e=BYID[it.id];return '<div class="ex"><span class="idx">'+(i+1)+'</span><div class="nm"><button class="link" data-act="info" data-id="'+e.id+'"><b>'+esc(e.name)+'</b></button><span class="muted small">'+esc(e.mus)+'</span></div><div style="text-align:right"><b>'+esc(rxText(it))+"</b>"+(mode==="plan"?'<br><button class="link small" data-act="swap" data-d="'+di+'" data-i="'+i+'">Swap</button>':"")+"</div></div>";}).join("")+"</div>";
+}
+function warmBlock(){
+  return '<div class="card"><button class="link row sb" style="width:100%" data-act="toggleWarm" aria-expanded="'+ui.warm+'"><b>Warm-up, about 5 min</b><span>'+(ui.warm?"Hide":"Show")+"</span></button>"+(ui.warm?WARM.map(id=>'<div class="ex"><div class="nm"><button class="link" data-act="info" data-id="'+id+'"><b>'+esc(BYID[id].name)+'</b></button></div><span class="muted small">'+esc(BYID[id].dose)+"</span></div>").join("")+'<p class="hint">Then do one light set of your first exercise before the working sets.</p>':"")+"</div>";
+}
+function coolBlock(){
+  return '<div class="card"><b>Cool-down, about 5 min</b>'+COOL.map(id=>'<div class="ex"><div class="nm"><button class="link" data-act="info" data-id="'+id+'"><b>'+esc(BYID[id].name)+'</b></button></div><span class="muted small">'+esc(BYID[id].dose)+"</span></div>").join("")+"</div>";
+}
+function vToday(){
+  const p=S.profile,now=new Date(),h=now.getHours();
+  const hello=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
+  let o='<header><p class="eyebrow">'+now.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})+"</p><h1>"+hello+(p.name?", "+esc(p.name):"")+"</h1></header>";
+  if(S.session)return o+vSession();
+  const di=S.plan.days.findIndex(d=>d.weekday===now.getDay());
+  const done=S.logs.some(l=>l.date===todayStr());
+  if(di>=0){
+    o+=(done?'<div class="card"><span class="pill ok" style="align-self:flex-start">Done today</span><p>You already logged a workout today. Rest up, or train again if you want extra work.</p></div>':"")+dayCard(S.plan.days[di],di,"today")+warmBlock()+'<button class="btn" data-act="start" data-d="'+di+'">'+(done?"Train again":"Start workout")+"</button>"+coolBlock();
+  }else{
+    const next=S.plan.days.map((d,i)=>({d,i,w:(d.weekday-now.getDay()+7)%7})).sort((a,b)=>a.w-b.w)[0];
+    o+='<div class="card"><h2>Rest day</h2><p class="muted">Recovery is when you get stronger. Walk, stretch and sleep well.</p><p>Next workout: <b>'+esc(next.d.name)+"</b> on "+WDF[next.d.weekday]+".</p></div>"+
+    '<div class="card"><b>Want to train anyway?</b><div class="chips">'+S.plan.days.map((d,i)=>'<button class="chip" data-act="start" data-d="'+i+'">'+esc(d.name)+"</button>").join("")+"</div></div>"+coolBlock();
+  }
+  return o;
+}
+function vSession(){
+  const ss=S.session;let o='<div class="card"><div class="row sb"><div><h2>'+esc(ss.name)+'</h2><p class="muted small">Tick a set when you finish it. Rest timer starts automatically.</p></div></div></div>';
+  ss.exs.forEach((x,i)=>{
+    const e=BYID[x.id],it=x.it,hw=hasWeight(e),sg=suggest(S.logs,it);
+    const unit=it.unit==="min"?"min":it.unit==="sec"?"sec":"reps";
+    o+='<div class="card"><div class="row sb"><button class="link" data-act="info" data-id="'+e.id+'"><h3>'+esc(e.name)+'</h3></button><b>'+esc(rxText(it))+"</b></div>"+(sg?'<p class="hint">'+esc(sg.text)+"</p>":"")+
+    x.sets.map((s,j)=>'<div class="set'+(hw?"":" nw")+'" data-i="'+i+'" data-j="'+j+'"><span class="n">'+(j+1)+"</span>"+(hw?'<input class="in" data-f="w" inputmode="decimal" placeholder="kg" aria-label="Weight in kg, set '+(j+1)+'" value="'+esc(s.w)+'">':"")+'<input class="in" data-f="r" inputmode="numeric" placeholder="'+(it.unit==="reps"?it.lo+"–"+it.hi+" reps":it.unit==="sec"?it.target+" sec":it.target+" min")+'" aria-label="'+unit+', set '+(j+1)+'" value="'+esc(s.r)+'"><button class="chk" data-act="chk" aria-pressed="'+s.done+'" aria-label="Mark set '+(j+1)+' done"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></button></div>').join("")+
+    (it.unit==="min"?"":'<button class="btn ghost sm" style="align-self:flex-start" data-act="addset" data-i="'+i+'">Add set</button>')+"</div>";
+  });
+  return o+'<button class="btn" data-act="finish">Finish workout</button><button class="btn danger" data-act="discard">Discard workout</button>';
+}
+function vPlan(){
+  let o='<header><p class="eyebrow">'+GOALS[S.profile.goal]+" · "+LEVELS[S.profile.level]+"</p><h1>Your week</h1></header>";
+  const order=S.plan.days.map((d,i)=>({d,i})).sort((a,b)=>WDORDER.indexOf(a.d.weekday)-WDORDER.indexOf(b.d.weekday));
+  order.forEach(({d,i})=>{o+=dayCard(d,i,"plan");});
+  o+='<div class="card"><b>Plan not right?</b><p class="muted small">Use Swap on any exercise for another option that fits your equipment and limits. To change your days, goal or equipment, edit your profile and rebuild.</p><button class="btn ghost" data-act="'+(ui.confirmRegen?"regen":"askRegen")+'">'+(ui.confirmRegen?"Tap again to rebuild the plan":"Rebuild plan with new variety")+"</button></div>";
+  return o;
+}
+function vLibrary(){
+  const cats=["All","Legs","Push","Pull","Core","Cardio","Mobility"];
+  return '<header><h1>Exercise library</h1><p class="muted" style="margin-top:6px">Tap any exercise for steps, cues and a demo video link.</p></header><div class="card"><input class="in" id="libQ" type="search" placeholder="Search exercises or muscles" aria-label="Search exercises" value="'+esc(ui.libQ)+'"><div class="chips">'+cats.map(c=>'<button class="chip" data-act="libCat" data-v="'+c+'" aria-pressed="'+(ui.libCat===c)+'">'+c+"</button>").join("")+'</div><button class="chip" style="align-self:flex-start" data-act="libMine" aria-pressed="'+ui.libMine+'">Only my equipment</button></div><div class="card" id="libList">'+libList()+"</div>";
+}
+function libList(){
+  const have=new Set(S.profile.equipment||[]),q=ui.libQ.toLowerCase();
+  const l=LIB.filter(e=>(ui.libCat==="All"||CAT[e.pat]===ui.libCat)&&(!ui.libMine||haveEq(e,have))&&(!q||(e.name+" "+e.mus).toLowerCase().indexOf(q)>=0));
+  if(!l.length)return '<p class="muted">No exercises match. Try a different search or turn off the equipment filter.</p>';
+  return l.map(e=>'<div class="ex"><div class="nm"><button class="link" data-act="info" data-id="'+e.id+'"><b>'+esc(e.name)+'</b></button><span class="muted small">'+esc(e.mus)+"</span></div>"+(e.eq.length?'<span class="pill">'+esc(e.eq[0].split("+").map(k=>EQ_LABEL[k]).join(" + ").split(" ")[0])+"</span>":'<span class="pill">Bodyweight</span>')+"</div>").join("");
+}
+function chart(w){
+  if(w.length<2)return '<p class="muted small">Log your weight on at least two different days to see the trend.</p>';
+  const W=320,H=140,pl=34,pr=10,pt=10,pb=22,vals=w.map(x=>x.kg),mn=Math.floor(Math.min.apply(null,vals)-1),mx=Math.ceil(Math.max.apply(null,vals)+1);
+  const X=i=>pl+(W-pl-pr)*i/(w.length-1),Y=v=>pt+(H-pt-pb)*(1-(v-mn)/(mx-mn));
+  let s='<svg class="chart" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="Body weight trend">';
+  [mn,(mn+mx)/2,mx].forEach(v=>{s+='<line class="gr" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="'+(pl-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+(Math.round(v*10)/10)+"</text>";});
+  s+='<polyline class="ln" points="'+w.map((x,i)=>X(i)+","+Y(x.kg)).join(" ")+'"/>';
+  const li=w.length-1;s+='<circle class="dt" cx="'+X(li)+'" cy="'+Y(w[li].kg)+'" r="4.5"/><text x="'+pl+'" y="'+(H-6)+'">'+fmtDate(w[0].date)+'</text><text x="'+(W-pr)+'" y="'+(H-6)+'" text-anchor="end">'+fmtDate(w[li].date)+"</text></svg>";
+  return s;
+}
+function vProgress(){
+  const ws=S.weights.slice().sort((a,b)=>a.date<b.date?-1:1),wk=weekStart();
+  const thisWeek=new Set(S.logs.filter(l=>l.date>=wk).map(l=>l.date)).size;
+  const pbs={};S.logs.forEach(l=>l.exs.forEach(x=>{const e=BYID[x.id];if(!e||!hasWeight(e))return;x.sets.forEach(s=>{if(s.done&&+s.w>0){const c=pbs[x.id];if(!c||+s.w>c.w||(+s.w===c.w&&+s.r>c.r))pbs[x.id]={w:+s.w,r:+s.r,date:l.date};}});}));
+  const pbl=Object.keys(pbs).sort((a,b)=>pbs[b].date<pbs[a].date?-1:1).slice(0,8);
+  const last=ws.length?ws[ws.length-1].kg:S.profile.weight;
+  return '<header><h1>Progress</h1></header><div class="card"><div class="grid3"><div class="stat"><span class="muted small">This week</span><b>'+thisWeek+"/"+S.plan.days.length+'</b></div><div class="stat"><span class="muted small">Total workouts</span><b>'+S.logs.length+'</b></div><div class="stat"><span class="muted small">Weight</span><b>'+esc(last)+' kg</b></div></div></div>'+
+  '<div class="card"><h3>Body weight</h3>'+chart(ws)+'<div class="row"><input class="in" id="wIn" inputmode="decimal" placeholder="Today\'s weight in kg" aria-label="Today\'s weight in kg"><button class="btn" data-act="addWeight">Log</button></div></div>'+
+  '<div class="card"><h3>Personal bests</h3>'+(pbl.length?pbl.map(id=>'<div class="ex"><div class="nm"><b>'+esc(BYID[id].name)+'</b><span class="muted small">'+fmtDate(pbs[id].date)+'</span></div><b>'+pbs[id].w+" kg × "+pbs[id].r+"</b></div>").join(""):'<p class="muted small">Log weighted sets in a workout and your best lifts appear here.</p>')+"</div>"+
+  '<div class="card"><h3>Recent workouts</h3>'+(S.logs.length?S.logs.slice(-8).reverse().map(l=>{const sets=l.exs.reduce((a,x)=>a+x.sets.filter(s=>s.done).length,0);return '<div class="ex"><div class="nm"><b>'+esc(l.name)+'</b><span class="muted small">'+fmtDate(l.date)+(l.mins?" · "+l.mins+" min":"")+'</span></div><span class="muted small">'+sets+" sets</span></div>";}).join(""):'<p class="muted small">No workouts logged yet. Start one from the Today tab.</p>')+"</div>";
+}
+function vProfile(){
+  const t=targets(S.profile);
+  return '<header><h1>Profile</h1></header>'+(t?'<div class="card"><h3>Daily targets (estimates)</h3><div class="grid3"><div class="stat"><span class="muted small">Calories</span><b>'+t.kcal+'</b></div><div class="stat"><span class="muted small">Protein g</span><b>'+t.protein+'</b></div><div class="stat"><span class="muted small">Water L</span><b>'+t.water+'</b></div></div><p class="muted small">Rough starting points for your goal. Adjust after two to three weeks based on how your weight and energy respond.</p></div>':"")+formHTML(ui.form)+
+  '<p class="err" id="ferr" role="alert"></p><button class="btn" data-act="saveProfile" data-rebuild="1">Save and rebuild plan</button><button class="btn ghost" data-act="saveProfile" data-rebuild="0">Save without changing plan</button>'+
+  '<div class="card"><h3>Backup</h3><p class="muted small">Your data is stored on this device. Export a copy to move it to another phone or keep it safe.</p><div class="row wrap-r"><button class="btn ghost sm" data-act="exportData">Export</button><button class="btn ghost sm" data-act="importData">Import</button><button class="btn danger sm" data-act="'+(ui.confirmReset?"resetAll":"askReset")+'">'+(ui.confirmReset?"Tap again to erase everything":"Erase all data")+"</button></div></div><p class=\"muted small\">"+DISCLAIMER+"</p>";
+}
+const ICONS={today:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',plan:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',lib:'<path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h10"/>',prog:'<path d="M4 20V4M4 20h16M8 15l4-4 3 3 5-6"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>'};
+function renderTabs(){
+  const t=[["today","Today","today"],["plan","Plan","plan"],["library","Library","lib"],["progress","Progress","prog"],["profile","Profile","me"]];
+  $("#tabs").innerHTML=S.profile?t.map(x=>'<button class="tab" data-act="tab" data-v="'+x[0]+'" '+(ui.tab===x[0]?'aria-current="page"':"")+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[x[2]]+"</svg>"+x[1]+"</button>").join(""):"";
+  $("#tabs").style.display=S.profile?"":"none";
+}
+function render(keepScroll){
+  const m=$("#main"),sc=m.scrollTop;
+  if(!S.profile){if(!ui.form)ui.form=defaults();$("#app").innerHTML=vOnboard();}
+  else{
+    if(!ui.form||ui.formFor!==ui.tab&&ui.tab==="profile")ui.form=JSON.parse(JSON.stringify(S.profile));
+    ui.formFor=ui.tab;
+    $("#app").innerHTML={today:vToday,plan:vPlan,library:vLibrary,progress:vProgress,profile:vProfile}[ui.tab]();
+  }
+  renderTabs();m.scrollTop=keepScroll?sc:0;
+}
+
+/* actions */
+function startSession(di){
+  const day=S.plan.days[di];
+  S.session={date:todayStr(),name:day.name,startedAt:Date.now(),exs:day.exs.map(it=>{
+    const sg=suggest(S.logs,it),e=BYID[it.id],w=sg&&sg.w&&hasWeight(e)?String(sg.w):"";
+    return{id:it.id,it:Object.assign({},it),sets:Array.from({length:it.sets},()=>({w,r:"",done:false}))};})};
+  save();render();
+}
+function finishSession(){
+  const ss=S.session;
+  const exs=ss.exs.map(x=>({id:x.id,sets:x.sets.filter(s=>s.done)})).filter(x=>x.sets.length);
+  if(!exs.length){toast("Tick at least one set first, or discard the workout.");return;}
+  S.logs.push({date:ss.date,name:ss.name,mins:Math.max(1,Math.round((Date.now()-ss.startedAt)/60000)),exs});
+  S.session=null;stopTimer();save();render();
+  const vol=exs.reduce((a,x)=>a+x.sets.reduce((b,s)=>b+(+s.w||0)*(+s.r||0),0),0);
+  toast("Workout saved"+(vol?" · "+Math.round(vol).toLocaleString("en-IN")+" kg lifted":""));
+}
+function saveProfile(rebuild){
+  const f=readForm(),err=validate(f);
+  if(err){$("#ferr").textContent=err;return;}
+  const first=!S.profile;
+  S.profile=JSON.parse(JSON.stringify(f));
+  if(first||rebuild)S.plan=generatePlan(S.profile);
+  if(first)S.weights=[{date:todayStr(),kg:f.weight}];
+  save();ui.tab=first?"today":"plan";render();
+  toast(first?"Plan ready":rebuild?"Plan rebuilt":"Profile saved");
+}
+
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-act]");if(!b)return;
+  const a=b.dataset.act;
+  switch(a){
+  case "tab":ui.tab=b.dataset.v;ui.confirmRegen=false;ui.confirmReset=false;render();break;
+  case "info":exSheet(b.dataset.id);break;
+  case "closeSheet":closeSheet();break;
+  case "toggleWarm":ui.warm=!ui.warm;render(true);break;
+  case "start":startSession(+b.dataset.d);break;
+  case "chip":{
+    const g=b.dataset.g,v=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v,f=ui.form,pressed=b.getAttribute("aria-pressed")==="true";
+    if(Array.isArray(f[g])){
+      if(pressed)f[g]=f[g].filter(x=>x!==v);
+      else{if(g==="days"&&f.days.length>=6){toast("Six training days is the maximum.");break;}f[g]=f[g].concat([v]);}
+      b.setAttribute("aria-pressed",String(!pressed));
+    }else{f[g]=v;b.parentNode.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c===b)));}
+    break;}
+  case "saveProfile":saveProfile(b.dataset.rebuild==="1");break;
+  case "addset":{const x=S.session.exs[+b.dataset.i],l=x.sets[x.sets.length-1];x.sets.push({w:l?l.w:"",r:"",done:false});save();render(true);break;}
+  case "chk":{
+    const row=b.closest(".set"),x=S.session.exs[+row.dataset.i],s=x.sets[+row.dataset.j];
+    if(!s.done){
+      if(!String(s.r).trim()){toast("Enter your "+(x.it.unit==="reps"?"reps":x.it.unit==="sec"?"seconds":"minutes")+" first.");row.querySelector('[data-f="r"]').focus();break;}
+      s.done=true;if(x.it.rest)startTimer(x.it.rest);
+    }else s.done=false;
+    save();render(true);break;}
+  case "finish":finishSession();break;
+  case "discard":openSheet('<h2>Discard this workout?</h2><p class="muted">Sets you entered will not be saved.</p><div class="row"><button class="btn danger" data-act="doDiscard">Discard</button><button class="btn ghost" data-act="closeSheet">Keep going</button></div>');break;
+  case "doDiscard":S.session=null;stopTimer();save();closeSheet();render();break;
+  case "tAdj":if(timer){timer.end+= +b.dataset.v*1000;tickTimer();}break;
+  case "tSkip":stopTimer();break;
+  case "swap":{
+    if(swapExercise(S.plan,+b.dataset.d,+b.dataset.i,S.profile)){save();render(true);}else toast("No other option fits your equipment and limits.");
+    break;}
+  case "askRegen":ui.confirmRegen=true;render(true);break;
+  case "regen":{const old=S.plan;S.plan=generatePlan(S.profile);
+    S.plan.days.forEach(d=>d.exs.forEach(x=>{x.swaps=(x.swaps||0);}));
+    save();ui.confirmRegen=false;render();toast("Plan rebuilt");break;}
+  case "libCat":ui.libCat=b.dataset.v;render(true);break;
+  case "libMine":ui.libMine=!ui.libMine;render(true);break;
+  case "addWeight":{
+    const v=+$("#wIn").value;if(!(v>=30&&v<=250)){toast("Enter a weight in kg, for example 62.5");break;}
+    S.weights=S.weights.filter(x=>x.date!==todayStr()).concat([{date:todayStr(),kg:v}]);save();render(true);toast("Weight logged");break;}
+  case "exportData":openSheet('<h2>Export</h2><p class="muted small">Copy this text and keep it somewhere safe, like a note to yourself.</p><textarea class="in" id="expTxt" readonly>'+esc(JSON.stringify(S))+'</textarea><div class="row"><button class="btn" data-act="copyExport">Copy</button><button class="btn ghost" data-act="closeSheet">Close</button></div>');break;
+  case "copyExport":{const t=$("#expTxt");t.select();try{navigator.clipboard.writeText(t.value).then(()=>toast("Copied"),()=>toast("Select the text and copy it manually."));}catch(e){toast("Select the text and copy it manually.");}break;}
+  case "importData":openSheet('<h2>Import</h2><p class="muted small">Paste an export here. This replaces the data on this device.</p><textarea class="in" id="impTxt" placeholder="Paste exported text"></textarea><p class="err" id="ierr"></p><div class="row"><button class="btn" data-act="doImport">Restore</button><button class="btn ghost" data-act="closeSheet">Cancel</button></div>');break;
+  case "doImport":{
+    try{const o=JSON.parse($("#impTxt").value);if(!o||!o.profile||!o.plan)throw 0;S=Object.assign(blank(),o);save();closeSheet();ui.tab="today";ui.form=null;render();toast("Data restored");}
+    catch(e){$("#ierr").textContent="That text is not a valid export. Copy the whole export and try again.";}
+    break;}
+  case "askReset":ui.confirmReset=true;render(true);break;
+  case "resetAll":S=blank();stopTimer();save();ui.form=null;ui.tab="today";ui.confirmReset=false;render();break;
+  }
+});
+document.addEventListener("input",ev=>{
+  const t=ev.target;
+  if(t.id==="libQ"){ui.libQ=t.value;$("#libList").innerHTML=libList();return;}
+  if(t.dataset&&t.dataset.f&&S.session){
+    const row=t.closest(".set");if(!row)return;
+    S.session.exs[+row.dataset.i].sets[+row.dataset.j][t.dataset.f]=t.value;save();
+  }
+});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&!$("#sheet").hidden)closeSheet();});
+render();
+initDb();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}
+</script></body></html>
